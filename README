@@ -109,7 +109,7 @@ reproduce, with the dates they were first observed.
 ** (2009-12-13) completion deletes things it shouldn't
    e.g. $x->method => method.  I need to rewrite this code to not suck.
 * COPYRIGHT AND LICENCE
-Copyright (C) 2004-2009 Sean O'Rourke
+Copyright (C) 2004-2010 Sean O'Rourke
 
 This library is free software; you can redistribute it and/or modify
 it under the same terms as Perl itself, at the time at which this

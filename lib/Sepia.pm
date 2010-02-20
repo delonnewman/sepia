@@ -129,15 +129,16 @@ Create a completion expression from user input.
 
 =cut
 
-sub _apropos_re($)
+sub _apropos_re($;$)
 {
     # Do that crazy multi-word identifier completion thing:
     my $re = shift;
+    my $hat = shift() ? '' : '^';
     return qr/.*/ if $re eq '';
     if (wantarray) {
         map {
             s/(?:^|(?<=[A-Za-z\d]))(([^A-Za-z\d])\2*)/[A-Za-z\\d]*$2+/g;
-            qr/^$_/
+            qr/$hat$_/;
         } split /:+/, $re, -1;
     } else {
         if ($re !~ /[^\w\d_^:]/) {
@@ -556,15 +557,20 @@ system, grouped by distribution. XXX UNUSED
 
 =cut
 
+sub inc_re
+{
+    join '|', map quotemeta, sort { length $b <=> length $a } @INC;
+}
+
 sub module_list
 {
     @_ = package_list unless @_;
-    my $incre = join '|', map quotemeta, @INC;
+    my $incre = inc_re;
     $incre = qr|(?:$incre)/|;
     my $inst = inst;
     map {
         [$_, sort map {
-            s/$incre//; s|/|::|g;$_
+            s/$incre\///; s|/|::|g;$_
         } grep /\.pm$/, $inst->files($_)]
     } @_;
 }
@@ -1459,14 +1465,29 @@ sub repl_save
     store save($re), $file;
 }
 
+sub modules_matching
+{
+    my $pat = shift;
+    if ($pat =~ /^\/(.*)\/?$/) {
+        $pat = $1;
+        $pat =~ s#::#/#g;
+        $pat = qr/$pat/;
+        grep /$pat/, keys %INC;
+    } else {
+        my $mod = $pat;
+        $pat =~ s#::#/#g;
+        exists $INC{"$pat.pm"} ? "$pat.pm" : ();
+    }
+}
+
 sub full_reload
 {
-    (my $name = shift) =~ s!::!/!g;
-    $name .= '.pm';
-    print STDERR "full reload $name\n";
     my %save_inc = %INC;
     local %INC;
-    require $name;
+    for my $name (modules_matching $_[0]) {
+        print STDERR "full reload $name\n";
+        require $name;
+    }
     my @ret = keys %INC;
     while (my ($k, $v) = each %save_inc) {
         $INC{$k} ||= $v;
@@ -1484,6 +1505,11 @@ sub repl_full_reload
 sub repl_reload
 {
     chomp (my $pat = shift);
+    # for my $name (modules_matching $pat) {
+    #     delete $INC{$PAT};
+    #     eval "require $name";
+    #     if (!$@) {
+    #     (my $mod = $name) =~ s/
     if ($pat =~ /^\/(.*)\/?$/) {
         $pat = $1;
         $pat =~ s#::#/#g;
@@ -1505,7 +1531,7 @@ sub repl_reload
         if (exists $INC{$pat}) {
             delete $INC{$pat};
             eval 'require $mod';
-            import $mod if $@;
+            import $mod unless $@;
             print "Reloaded $mod.\n"
         } else {
             print "$mod not loaded.\n"
@@ -1852,20 +1878,20 @@ sub html_package_list
 
 sub apropos_module
 {
-    my $re = _apropos_re $_[0];
+    my $re = _apropos_re $_[0], 1;
     my $inst = inst();
     my %ret;
-    # User-installed modules
-    for (package_list) {
-        undef $ret{$_} if /$re/;
+    my $incre = inc_re;
+    for ($inst->files('Perl', 'prog'), package_list) {
+        if (/\.\d?(?:pm)?$/ && !/man1/ && !/usr\/bin/ && /$re/) {
+            s/$incre//;
+            s/.*man.\///;
+            s|/|::|g;
+            s/^:+//;
+            s/\.\d?(?:p[lm])?$//;
+            undef $ret{$_} 
+        }
     }
-    # Core modules
-    # XXX: avoid having e.g. IO::Socket::UNIX match /^UN/
-    undef $ret{$_} for map {
-        s/.*man.\///; s|/|::|g; s/\.\d(?:pm)?$//; $_
-    } grep {
-        /\.\d(?:pm)?$/ && !/man1/ && !/usr\/bin/ && /$re/
-    } $inst->files('Perl', 'prog');
     sort keys %ret;
 }
 
@@ -1892,7 +1918,7 @@ Bug reports welcome, patches even more welcome.
 
 =head1 COPYRIGHT
 
-Copyright (C) 2005-2009 Sean O'Rourke.  All rights reserved, some
+Copyright (C) 2005-2010 Sean O'Rourke.  All rights reserved, some
 wrongs reversed.  This module is distributed under the same terms as
 Perl itself.
 
