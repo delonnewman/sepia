@@ -45,7 +45,7 @@ use Storable qw(store retrieve);
 
 use vars qw($PS1 %REPL %RK %REPL_DOC %REPL_SHORT %PRINTER
             @REPL_RESULT @res $REPL_LEVEL $REPL_QUIT $PACKAGE
-            $WANTARRAY $PRINTER $STRICT $PRINT_PRETTY $ISEVAL
+            $WANTARRAY $PRINTER $STRICT $COLUMNATE $ISEVAL
             $LAST_INPUT $READLINE @PRE_EVAL @POST_EVAL @PRE_PROMPT);
 
 BEGIN {
@@ -797,7 +797,7 @@ sub printer
     } elsif (@res == 1 && UNIVERSAL::can($res[0], '()')) {
         # overloaded?
         $res = $res[0];
-    } elsif (!$ISEVAL && $PRINT_PRETTY && @res > 1 && !grep ref, @res) {
+    } elsif (!$ISEVAL && $COLUMNATE && @res > 1 && !grep ref, @res) {
         $res = columnate(@res);
         print $res;
         return;
@@ -816,7 +816,7 @@ BEGIN {
     $PACKAGE = 'main';
     $WANTARRAY = 1;
     $PRINTER = 'dumper';
-    $PRINT_PRETTY = 1;
+    $COLUMNATE = 1;
 }
 
 =item C<prompt()> -- Print the REPL prompt.
@@ -1209,7 +1209,7 @@ sub repl_format
     my $t = shift;
     chomp $t;
     if ($t eq '') {
-        print "printer = $PRINTER, pretty = @{[$PRINT_PRETTY ? 1 : 0]}\n";
+        print "printer = $PRINTER, columnate = @{[$COLUMNATE ? 1 : 0]}\n";
     } else {
         my %formats = abbrev keys %PRINTER;
         if (exists $formats{$t}) {
@@ -1610,7 +1610,7 @@ Behavior is controlled in part through the following package-globals:
 
 =item C<$WANTARRAY> -- evaluation context
 
-=item C<$PRINT_PRETTY> -- format some output nicely (default = 1)
+=item C<$COLUMNATE> -- format some output nicely (default = 1)
 
 Format some values nicely, independent of $PRINTER.  Currently, this
 displays arrays of scalars as columns.

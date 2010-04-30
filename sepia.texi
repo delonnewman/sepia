@@ -829,10 +829,9 @@ when code is evaluated from a buffer.  Default: @code{main}.
 The function called to format interactive output, normally set with the
 @code{printer} shortcut.
 
-@item $PRINT_PRETTY
-If true, format some values nicely independent of the value of
-@code{$PRINTER}.  Currently, this means columnating lists of simple
-scalars.  Default: true.
+@item $COLUMNATE
+If true, columnate simple arrays independent of the value of
+@code{$PRINTER}.  Default: true.
 
 @item $PS1
 The trailing end of the prompt string, which should end with ``> ''.
