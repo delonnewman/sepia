@@ -24,9 +24,13 @@ sub rl_attempted_complete
 sub repl
 {
     { package main; do $_ for @ARGV }
-    $TERM = new Term::ReadLine;
-    my $attr = $TERM->Attribs;
-    $attr->{attempted_completion_function} = \&rl_attempted_complete;
+    $TERM = new Term::ReadLine $0;
+    if (Term::ReadLine->ReadLine =~ /Gnu/) {
+        my $attr = $TERM->Attribs;
+        $attr->{attempted_completion_function} = \&rl_attempted_complete;
+    } else {
+        warn "Sepia::ReadLine: No completion without GNU Readline.\n";
+    }
     $Sepia::READLINE = sub { $TERM->readline(Sepia::prompt()) };
     goto &Sepia::repl;
 }
