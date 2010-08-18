@@ -45,7 +45,7 @@ use File::Find;
 use Storable qw(store retrieve);
 
 use vars qw($PS1 %REPL %RK %REPL_DOC %REPL_SHORT %PRINTER
-            @REPL_RESULT @res $REPL_LEVEL $REPL_QUIT $PACKAGE
+            @res $REPL_LEVEL $REPL_QUIT $PACKAGE
             $WANTARRAY $PRINTER $STRICT $COLUMNATE $ISEVAL
             $LAST_INPUT $READLINE @PRE_EVAL @POST_EVAL @PRE_PROMPT);
 
@@ -779,7 +779,7 @@ which can use either L<Data::Dumper>, L<YAML>, or L<Data::Dump>.
 sub ::_()
 {
     if (wantarray) {
-        @_
+        @res
     } else {
         $_
     }
@@ -1660,7 +1660,6 @@ sub repl
     local (@_, $_);
     local *CORE::GLOBAL::die = \&Sepia::Debug::die;
     local *CORE::GLOBAL::warn = \&Sepia::Debug::warn;
-    local @REPL_RESULT;
     my @sigs = qw(INT TERM PIPE ALRM);
     local @SIG{@sigs};
     $SIG{$_} = $nextrepl for @sigs;
@@ -1683,7 +1682,6 @@ sub repl
                     $len -= $tmp;
                 }
             }
-            my (@res);
             ## Only install a magic handler if no one else is playing.
             local $SIG{__WARN__} = $SIG{__WARN__};
             @warn = ();
@@ -1760,7 +1758,7 @@ sub repl
             print_warnings;
         }
     exit if $REPL_QUIT;
-    wantarray ? @REPL_RESULT : $REPL_RESULT[0]
+    wantarray ? @res : $res[0]
 }
 
 sub perl_eval
