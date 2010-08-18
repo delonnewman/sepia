@@ -74,7 +74,7 @@ our %var_def;
 our %var_use;
 
 require Exporter;
-our @ISA = qw(Exporter);
+our @ISA = 'Exporter';
 my @most = qw(redefined forget rebuild callers callees
 	      var_defs var_uses
 	      var_apropos);

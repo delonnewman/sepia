@@ -35,6 +35,7 @@ interface.
 
 $VERSION = '0.991_03';
 use strict;
+no warnings 'deprecated';       # undo some of the 5.12 suck.
 use B;
 use Sepia::Debug;               # THIS TURNS ON DEBUGGING INFORMATION!
 use Cwd 'abs_path';

@@ -83,7 +83,7 @@ subs from the evaluation package, it may not always work.")
 "The perl process with which we're interacting.")
 (defvar sepia-output nil
 "Current perl output for a response to `sepia-eval-raw', appended
-to by `perl-collect-output'.")
+to by `sepia-collect-output'.")
 (defvar sepia-passive-output ""
 "Current perl output for miscellaneous user interaction, used to
 look for \";;;###\" lisp evaluation markers.")
@@ -223,13 +223,19 @@ might want to bind your keys, which works best when bound to
     (define-key map "\C-c\C-l" 'sepia-load-file)
     (define-key map "\C-c\C-p" 'sepia-view-pod) ;was cperl-pod-spell
     (define-key map "\C-c\C-d" 'cperl-perldoc)
-    (define-key map "\C-c\C-r" 'sepia-repl)
+    (define-key map "\C-c\C-t" 'sepia-repl)
+    (define-key map "\C-c\C-r" 'sepia-eval-region)
     (define-key map "\C-c\C-s" 'sepia-scratch)
     (define-key map "\C-c\C-e" 'sepia-eval-expression)
     (define-key map "\C-c!" 'sepia-set-cwd)
     (define-key map (kbd "TAB") 'sepia-indent-or-complete)
     map)
   "Sepia bindings common to all modes.")
+
+;;;###autoload
+(defun sepia-eval-region (beg end)
+  (interactive "r")
+  (sepia-eval (buffer-substring beg end)))
 
 ;;;###autoload
 (defun sepia-perldoc-this (name)
