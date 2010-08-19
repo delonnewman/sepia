@@ -25,10 +25,10 @@ test_for 'IO::Scalar', 'Printing internals requires IO::Scalar because Devel::Pe
 test_for 'Lexical::Persistence', 'Strict mode requires Lexical::Persistence';
 test_for 'LWP::Simple', 'CPAN documentation browsing requires LWP::Simple';
 test_for 'Module::CoreList', 'sepia-core-version requires Module::CoreList';
-test_for 'Module::Info', 'Required for some Emacs functions';
+test_for 'Module::Info', 'Some Emacs functions require Module::Info';
 test_for 'PadWalker', 'Stack/lexical inspection requires PadWalker >= 1.0';
-test_for 'BSD::Resource', 'Detailed command timing.';
-test_for 'Time::HiRes', 'Basic command timing.';
+test_for 'BSD::Resource', 'Detailed command timing requires BSD::Resource';
+test_for 'Time::HiRes', 'Basic command timing requires Time::HiRes';
 # test_for 'Pod::Webserver', 'Pod::Webserver creates nice documentation.';
 # test_for 'Scope::Upper', 'Required for return-from-context';
 
@@ -57,6 +57,7 @@ $install_info = quotemeta prompt("install-info program?", 'install-info');
 $info_dir = `$emacs --batch --eval '(progn (require (quote info)) (princ (car Info-default-directory-list)))' 2>/dev/null`;
 chomp $info_dir;
 $info_dir = prompt("Info directory?", $info_dir);
+system qw(mkdir -p), $info_dir;
 if (!-d $info_dir) {
     warn "Not installing info files.\n";
     undef $install_info;
