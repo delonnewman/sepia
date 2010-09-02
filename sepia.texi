@@ -453,6 +453,10 @@ with @code{sepia-complete-symbol}.
 Sepia also provides a number of other ways to evaluate pieces of code in
 Perl, and commands to process buffer text using the inferior process.
 
+Finally, Sepia comes with the @kbd{sepl} program, a standalone REPL that
+can be run from the command-line, and provides many features of the
+Emacs-based REPL.
+
 @menu
 * Shortcuts::                   
 * Debugger::                    
