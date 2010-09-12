@@ -34,8 +34,13 @@ interface.
 =cut
 
 $VERSION = '0.991_03';
-use strict;
-no warnings 'deprecated';       # undo some of the 5.12 suck.
+BEGIN {
+    # a less annoying version of strict and warnings
+    if (!eval 'use common::sense;1') {
+        eval 'use strict';
+    }
+    no warnings 'deprecated';       # undo some of the 5.12 suck.
+}
 use B;
 use Sepia::Debug;               # THIS TURNS ON DEBUGGING INFORMATION!
 use Cwd 'abs_path';
@@ -492,6 +497,7 @@ sub module_info
     if ($@) {
         undef;
     } else {
+        no warnings;
         *module_info = sub {
             my ($m, $func) = @_;
             my $info;
@@ -1019,6 +1025,31 @@ sub repl_strict
     if ($@) {
         print "Strict mode requires Lexical::Persistence.\n";
     } else {
+        # L::P has the stupid behavior of not persisting variables
+        # starting with '_', and dividing them into "contexts" based
+        # on whatever comes before the first underscore.  Get rid of
+        # that.
+        *Lexical::Persistence::parse_variable = sub {
+            my ($self, $var) = @_;
+
+            return unless (
+		my ($sigil, $member) = (
+                    $var =~ /^([\$\@\%])(\S+)/
+		)
+            );
+            my $context = '_';
+
+            if (defined $context) {
+		if (exists $self->{context}{$context}) {
+                    return $sigil, $context, $member if $context eq "arg";
+                    return $sigil, $context, "$sigil$member";
+		}
+		return $sigil, "_", "$sigil$context\_$member";
+            }
+
+            return $sigil, "_", "$sigil$member";
+        };
+
         *repl_strict = sub {
             my $x = as_boolean(shift, $STRICT);
             if ($x && !$STRICT) {

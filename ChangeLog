@@ -1,3 +1,8 @@
+2010-09-12  Sean O'Rourke  <seano@cs.ucla.edu>
+
+	* lib/Sepia.pm (repl_strict): Disable Lexical::Persistence's
+	stupid treatment of '_'.
+
 2010-08-18  Sean O'Rourke  <seano@cs.ucla.edu>
 
 	* lib/Sepia.pm: remove useless @REPL_RESULT.  Fix _() to use @res.
