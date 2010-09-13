@@ -1506,7 +1506,7 @@ When called interactively, the current buffer's
                        (or (and (equal short (match-string 1 short)) longdoc)
                            short)))
                 ;; e.g. "C<foo(BLAH)>" or "$x = $y->foo()"
-                ((string-match "\\([A-Za-z0-9_:]+\\)\\s *\\(\\$\\|(\\)" short)
+                ((string-match "^\\([A-Za-z0-9_:]+\\)\\s *\\(\\$\\|(\\)" short)
                  (list 'function (match-string-no-properties 1 short)
                        (or (and (equal short (match-string 1 short)) longdoc)
                            short)))
@@ -1693,6 +1693,12 @@ calling `cperl-describe-perl-symbol'."
     ;; hash table
     (t
      (concat "{" (mapconcat #'sepia-lisp-to-perl thing ", ") "}"))))
+
+(defun sepia-find-loaded-modules ()
+  (interactive)
+  "Find all files loaded by the currently-running Perl."
+  (dolist (file (sepia-eval "values %INC" 'list-context))
+    (find-file-noselect file t)))
 
 (defun sepia-init-perl-builtins ()
   (setq sepia-perl-builtins (make-hash-table :test #'equal))
