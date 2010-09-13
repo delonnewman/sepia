@@ -4,6 +4,7 @@ use Test::Simple tests => 2;
 if (!eval q{ require Test::Without::Module;1 }) {
     ok(1, 'Test::Without::Module not installed.');
     ok(2, 'Test::Without::Module not installed.');
+    exit 0;
 }
 
 my $str;
