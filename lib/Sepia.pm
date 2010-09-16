@@ -714,7 +714,7 @@ sub tolisp($)
     }
 }
 
-=item C<printer(\@res, $wantarray)>
+=item C<printer(\@res)>
 
 Print C<@res> appropriately on the current filehandle.  If C<$ISEVAL>
 is true, use terse format.  Otherwise, use human-readable format,
@@ -794,7 +794,6 @@ sub ::_()
 sub printer
 {
     local *res = shift;
-    my ($wantarray) = @_;
     my $res;
     @_ = @res;
     $_ = @res == 1 ? $res[0] : @res == 0 ? undef : [@res];
@@ -821,7 +820,7 @@ sub printer
 BEGIN {
     $PS1 = "> ";
     $PACKAGE = 'main';
-    $WANTARRAY = 1;
+    $WANTARRAY = '@';
     $PRINTER = 'dumper';
     $COLUMNATE = 1;
 }
@@ -833,7 +832,7 @@ BEGIN {
 sub prompt()
 {
     run_hook @PRE_PROMPT;
-    "$PACKAGE ".($WANTARRAY ? '@' : '$').$PS1
+    "$PACKAGE $WANTARRAY$PS1"
 }
 
 sub Dump
@@ -1396,7 +1395,8 @@ sub as_boolean
 
 sub repl_wantarray
 {
-    $WANTARRAY = as_boolean shift, $WANTARRAY;
+    $WANTARRAY = shift || $WANTARRAY;
+    $WANTARRAY = '' unless $WANTARRAY eq '@' || $WANTARRAY eq '$';
 }
 
 sub repl_package
@@ -1434,8 +1434,10 @@ sub repl_eval
     no strict;
     # local $PACKAGE = $pkg || $PACKAGE;
     if ($STRICT) {
-        if (!$WANTARRAY) {
+        if ($WANTARRAY eq '$') {
             $buf = 'scalar($buf)';
+        } elsif ($WANTARRAY ne '@') {
+            $buf = '$buf;1';
         }
         my $ctx = join(',', keys %{$STRICT->get_context('_')});
         $ctx = $ctx ? "my ($ctx);" : '';
@@ -1447,10 +1449,12 @@ sub repl_eval
         $STRICT->call($buf);
     } else {
         $buf = "do { package $PACKAGE; no strict; $buf }";
-        if ($WANTARRAY) {
+        if ($WANTARRAY eq '@') {
             eval $buf;
-        } else {
+        } elsif ($WANTARRAY eq '$') {
             scalar eval $buf;
+        } else {
+            eval $buf; undef
         }
     }
 }
@@ -1881,15 +1885,15 @@ sub html_package_list
 {
     my ($file, $base) = @_;
     return unless inst();
+    my %ns;
+    for (package_list) {
+        push @{$ns{$1}}, $_ if /^([^:]+)/;
+    }
     $base ||= 'about://perldoc/';
     my $out;
     open OUT, ">", $file || \$out or return;
     print OUT "<html><body><ul>";
     my $pfx = '';
-    my %ns;
-    for (package_list) {
-        push @{$ns{$1}}, $_ if /^([^:]+)/;
-    }
     for (sort keys %ns) {
         if (@{$ns{$_}} == 1) {
             print OUT

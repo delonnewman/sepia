@@ -566,8 +566,8 @@ Undefine shortcut @var{name}.  @strong{Warning}: this can equally be
 used to remove built-in shortcuts.
 
 @item wantarray [@var{val}]
-Set the evaluation context to @var{val}, or toggle between scalar and
-array context.
+Set the evaluation context to @var{val}: @code{@@} means array, @code{$}
+means scalar, and anything else means void.
 
 @item who @var{package} [@var{regexp}]
 @itemx who [@var{regexp}]
@@ -820,6 +820,7 @@ Default: @code{sepia-w3m-view-pod} if Emacs-w3m is available, or
 @section Perl Variables
 
 When Sepia starts up, it evaluates the Perl script in @file{~/.sepiarc}.
+
 The following variables in the Sepia package control various aspects of
 interactive evaluation.
 
@@ -850,7 +851,8 @@ If true, calls to @code{warn} from interactive code will invoke the
 Sepia debugger.  Default: false.
 
 @item $WANTARRAY
-If true, evaluate interactive expressions in list context.  Default: true.
+If @code{@@}, evaluate interactive expressions in list context, if
+@code{$}, scalar, otherwise, void.  Default: @code{@@}.
 
 @end table
 
