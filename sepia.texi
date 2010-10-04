@@ -6,6 +6,11 @@
 @direntry
 * Sepia: (sepia).    Simple Emacs Perl Integration.
 @end direntry
+@copying
+Copyright @copyright{} 2005-2010 Sean O'Rourke.  All rights reserved,
+some wrongs reversed.  This module is distributed under the same terms
+as Perl.
+@end copying
 @c %**end of header
 
 @titlepage
@@ -41,15 +46,16 @@ Sepia is a set of Perl development tools for Emacs supporting code
 navigation and interactive evaluation.
 
 @menu
-* Introduction::                
-* Editing::                     
-* Interactive Perl::            
-* CPAN browsing::               
-* Customization::               
-* Internals::                   
+* Introduction::
+* Editing::
+* Interactive Perl::
+* CPAN browsing::
+* Customization::
+* Internals::
+* FAQ::
 * Credits::                     
-* Function Index::              
-* Variable Index::              
+* Function Index::
+* Variable Index::
 @end menu
 
 @c ============================================================
@@ -106,10 +112,13 @@ class and file trees.  Rather than supporting interactive evaluation of
 small pieces of code, they perform background semantic checking on whole
 projects and highlight errors.  Rather than allowing minor
 customizations to grow organically into features, they support limited
-configuration files and baroque plug-in APIs.  Sepia tries to adhere to
-the apparent Emacs philosophy that rich semantic information should be
-unobtrusive, and that the best way to build working code is to start
-by experimenting with small pieces.
+configuration files and baroque plug-in APIs@footnote{In my brief
+experience with Visual Studio, I was struck by the fact that I saw
+several toolbars, a couple of navigation windows, and a tiny view of the
+actual code.  Sometimes a tooltip would obscure part of that tiny
+window.}.  Sepia tries to adhere to the apparent Emacs philosophy that
+rich semantic information should be unobtrusive, and that the best way
+to build working code is to start by experimenting with small pieces.
 
 Language support packages for Emacs vary widely in the degree to which
 they make use of or replace existing Emacs features.  Minimal modes
@@ -494,7 +503,12 @@ passed the raw command-line text as its first argument.
 @item format @var{type}
 Set the output format to @var{type}, either ``dumper'' (using
 @code{Data::Dumper}), ``dump'' (@code{Data::Dump}), ``yaml''
-(@code{YAML}), or ``plain'' (stringification).  Default: ``dumper''.
+(@code{YAML}), ``peek'' (@code{Devel::Peek}), ``dumpvar''
+(@code{dumpvar.pl}, somewhat rough), or ``plain'' (stringification).
+Default: ``dumper''.
+
+Note that this setting is independent of @code{$COLUMNATE} and
+@code{$STRINGIFY}.
 
 @item help
 Display a list of shortcuts.
@@ -505,6 +519,9 @@ created by @kbd{save}.
 
 @item lsbreak
 List breakpoints.
+
+@item lsmod [@var{pattern}]
+List currently-loaded modules matching optional @var{pattern}.
 
 @item methods @var{name} [@var{regexp}]
 Display a list of functions defined in package @var{name} and its
@@ -838,6 +855,10 @@ The function called to format interactive output, normally set with the
 If true, columnate simple arrays independent of the value of
 @code{$PRINTER}.  Default: true.
 
+@item $STRINGIFY
+If true, stringify objects that overload the operation independent of
+the value of @code{$PRINTER}.  Default: true.
+
 @item $PS1
 The trailing end of the prompt string, which should end with ``> ''.
 Default: @code{"> "}.
@@ -868,7 +889,7 @@ defines a shortcut ``time'' that displays the current time.  For
 details, see the code in @file{Sepia.pm}.
 
 @c ============================================================
-@node Internals, Credits, Customization, Top
+@node Internals, FAQ, Customization, Top
 @chapter Internals
 
 Many things remain unexplained except by the code itself, and some
@@ -876,7 +897,31 @@ details mentioned above should probably be given less prominence.  For
 developer documentation, please see the POD for @code{Sepia} and
 @code{Sepia::Xref}, and the doc-strings in @file{sepia.el}.
 
-@node Credits, Function Index, Internals, Top
+@node FAQ, Credits, Internals, Top
+@chapter FAQ
+
+@table @asis
+@item Can I use @code{Sepia} outside of Emacs?
+Sepia comes with the @file{sepl} program, a command-line REPL using the
+@code{Sepia::Readline} module, that provides many features of the
+Emacs-based REPL.  It could be improved, though -- patches welcome!
+
+@item Why is the documentation in TeXInfo format?!
+TeXInfo is the worst form of documentation, except for all the others.
+TeX and LaTeX produce beautiful printed output, and Info is the best way
+to view documentation in Emacs for things that are not themselves part
+of Emacs (i.e. ``can have docstrings'').
+
+It's awful to edit, being both verbose and redundant -- just look at
+AUCTeX's @code{texinfo-every-node-update} for desperate placation of the
+suck, then try to figure out what's wrong when @file{makeinfo} complains
+about @code{texinfo-every-node-update}'s output -- but it's what we
+have.  At least it sucks less than @code{DocBook}, raw HTML, or
+@file{troff}.
+
+@end table
+
+@node Credits, Function Index, FAQ, Top
 @unnumbered Credits
 
 @table @asis

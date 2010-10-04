@@ -53,8 +53,7 @@ Emacs-style ChangeLog entry.
 * TODO
 ** (Medium) Get the variable def/use analysis working again.
 ** (Medium) Let sepia-next go backward
-   Need to use a vector plus current index instead of a list for
-   sepia-found.
+Remove the current garbage and use next-error all the time.
 ** (Hard) return from anything in the debugger
    Make it possible to return from intermediate calls in the debugger.
    Returning from die() is not often useful.
@@ -77,6 +76,10 @@ Emacs-style ChangeLog entry.
    multi-line statements, etc.  Fix this somehow.  One way might be to
    temporary regain control on a op_next/op_nextstate, or whatever
    those are called, but this would be hard and/or require XS.
+
+   If we set $^P to populate @dbline, we can use that to find
+   breakable lines, but that still doesn't fix backward branches in
+   loops.
 ** (Medium) Make "finish" more reliable
    It currently assumes that the last breakable statement in a sub is
    one line before its end.  The "right" solution would be like above:
@@ -105,7 +108,12 @@ reproduce, with the dates they were first observed.
    in listings for every instance of "new" in your program.
 ** (2008-01-18) the first value printed in the debugger is undef.  why?!
 ** (2009-12-13) completion deletes things it shouldn't
-   e.g. $x->method => method.  I need to rewrite this code to not suck.
+   e.g. $x->method => method.  I need to rewrite this code to not
+   suck.
+** (2010-09-30) <backspace> broken in view-mode
+   <backspace> should scroll up if you enable view-mode, but for
+   whatever reason it stays bound to hungry-delete.  I'm not sure if
+   this is my fault, or cperl's.
 * COPYRIGHT AND LICENCE
 Copyright (C) 2004-2010 Sean O'Rourke
 

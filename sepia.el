@@ -243,7 +243,8 @@ might want to bind your keys, which works best when bound to
   (interactive (list (sepia-interactive-arg 'module)))
   (let ((wc (current-window-configuration))
         (old-pd (symbol-function 'w3m-about-perldoc))
-        (old-pdb (symbol-function 'w3m-about-perldoc-buffer)))
+        (old-pdb (symbol-function 'w3m-about-perldoc-buffer))
+        buf)
     (condition-case stuff
         (flet ((w3m-about-perldoc (&rest args)
                  (let ((res (apply old-pd args)))
@@ -251,8 +252,11 @@ might want to bind your keys, which works best when bound to
                (w3m-about-perldoc-buffer (&rest args)
                  (let ((res (apply old-pdb args)))
                    (or res (error "lose: %s" args)))))
-          (funcall (if (featurep 'w3m) 'w3m-perldoc 'cperl-perldoc) name))
-      (error (set-window-configuration wc)))))
+          (funcall (if (featurep 'w3m) 'w3m-perldoc 'cperl-perldoc) name)
+          (setq buf (current-buffer)))
+      (error (set-window-configuration wc)))
+    (set-window-configuration wc)
+    (pop-to-buffer buf t)))
 
 (defun sepia-view-pod ()
   "View POD for the current buffer."
@@ -1467,8 +1471,14 @@ When called interactively, the current buffer's
 (defvar sepia-doc-map (make-hash-table :test #'equal))
 (defvar sepia-var-doc-map (make-hash-table :test #'equal))
 (defvar sepia-module-doc-map (make-hash-table :test #'equal))
+(defvar sepia-skip-doc-scan nil)
 
 (defun sepia-doc-scan-buffer ()
+  ;; too many confusing things in perldiag, so just give up.
+  (when (or sepia-skip-doc-scan
+            (and (buffer-file-name)
+                 (string-match "perldiag\\.pod$" (buffer-file-name))))
+    (return nil))
   (save-excursion
     (goto-char (point-min))
     (loop
@@ -1511,7 +1521,7 @@ When called interactively, the current buffer's
                        (or (and (equal short (match-string 1 short)) longdoc)
                            short)))
                 ;; e.g. "C<$result = foo $args...>"
-                ((string-match "=\\s *\\([A-Za-z0-9_:]+\\)" short)
+                ((string-match "^[%@$*][A-Za-z0-9_:]+\\s *=\\s *\\([A-Za-z0-9_:]+\\)" short)
                  (list 'function (match-string-no-properties 1 short)
                        (or (and (equal short (match-string 1 short)) longdoc)
                            short)))
@@ -1530,7 +1540,10 @@ When called interactively, the current buffer's
   "Update documentation for a file.
 
 This documentation, taken from \"=item\" entries in the POD, is
-used for eldoc feedback."
+used for eldoc feedback.  Set the file variable
+`sepia-skip-doc-scan' to non-nil to skip scanning this buffer.
+This can be used to avoid generating bogus documentation from
+files like perldiag.pod."
   (interactive)
   (let ((pack (ifa (sepia-buffer-package) (concat it "::") "")))
     (dolist (x (sepia-doc-scan-buffer))
@@ -1621,7 +1634,10 @@ calling `cperl-describe-perl-symbol'."
       "")))
 
 (defun sepia-install-eldoc ()
-  "Install Sepia hooks for eldoc support."
+  "Install Sepia hooks for eldoc support.
+
+This automatically disables `cperl-lazy-installed', the
+`cperl-mode' reimplementation of eldoc."
   (interactive)
   (require 'eldoc)
   (set-variable 'eldoc-documentation-function 'sepia-symbol-info t)
@@ -1696,9 +1712,73 @@ calling `cperl-describe-perl-symbol'."
 
 (defun sepia-find-loaded-modules ()
   (interactive)
-  "Find all files loaded by the currently-running Perl."
+  "Visit all source files loaded by the currently-running Perl.
+
+Currently, this means any value of %INC matching /.p[lm]$/."
   (dolist (file (sepia-eval "values %INC" 'list-context))
-    (find-file-noselect file t)))
+    (when (string-match "\\.p[lm]$" file)
+      (find-file-noselect file t))))
+
+(defun sepia-dired-package (package)
+  (interactive "sPackage: ")
+  "Browse files installed by `package'.
+
+Create a `dired-mode' buffer listing all flies installed by `package'."
+  ;; XXX group by common prefix and use /^ DIRECTORY:$/ format
+  (let ((ls (sort #'string<
+                  (sepia-call "Sepia::file_list" 'list-context package)))
+        pfx
+        maxlen)
+    (setq maxlen (apply #'max (mapcar #'length ls)))
+    (with-current-buffer (get-buffer-create (format "*Package %s*" package))
+      (let ((inhibit-read-only t)
+            marker)
+        ;; Start with a clean slate
+        (erase-buffer)
+        (setq marker (point-min-marker))
+        (set (make-local-variable 'dired-subdir-alist) nil)
+        ;; Build up the contents
+        (while ls
+          ;; Find a decent prefix
+          (setq pfx (try-completion "" ls))
+          (unless (file-exists-p pfx)
+            (string-match "^\\(.*/\\)" pfx)
+            (setq pfx (match-string 1 pfx)))
+          ;; If we found a lousy prefix, chew off the first few paths and
+          ;; try again.  XXX not done.
+          (insert (format "  %s:\n" pfx))
+          (setq default-directory pfx)
+          (apply 'call-process "/bin/ls" nil (current-buffer) t
+                 (cons "-lR" (mapcar
+                              (lambda (x)
+                                (replace-regexp-in-string
+                                 (concat pfx "?") "" x))
+                              ls)))
+          (push `((,default-directory . ,marker)) dired-subdir-alist)
+          (setq ls nil))
+        (dired-mode pfx)
+        (pop-to-buffer (current-buffer))))))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;; Fight CPerl a bit -- it can be opinionated
+
+(defadvice cperl-imenu--create-perl-index (after simplify compile activate)
+  "Make cperl's imenu index simpler."
+  (flet ((annoying (x)
+                   (dolist (y '("Rescan" "^\\+Unsorted" "^\\+Packages"))
+                     (when (string-match y (car x))
+                       (return-from annoying t)))
+                   nil))
+    (setq ad-return-value (remove-if #'annoying ad-return-value))))
+
+;; (defun sepia-view-mode-hook ()
+;;   "Let backspace scroll again.
+
+;; XXX Unused, yet."
+;;   (local-unset-key (kbd "<backspace>")))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;; __DATA__
 
 (defun sepia-init-perl-builtins ()
   (setq sepia-perl-builtins (make-hash-table :test #'equal))

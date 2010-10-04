@@ -1,12 +1,15 @@
-This is sepia.info, produced by makeinfo version 4.8 from sepia.texi.
+This is Sepia.info, produced by makeinfo version 4.8 from sepia.texi.
 
 INFO-DIR-SECTION Emacs
 START-INFO-DIR-ENTRY
 * Sepia: (sepia).    Simple Emacs Perl Integration.
 END-INFO-DIR-ENTRY
+   Copyright (C) 2005-2010 Sean O'Rourke.  All rights reserved, some
+wrongs reversed.  This module is distributed under the same terms as
+Perl.
 
 
-File: sepia.info,  Node: Top,  Next: Introduction,  Prev: (dir),  Up: (dir)
+File: Sepia.info,  Node: Top,  Next: Introduction,  Prev: (dir),  Up: (dir)
 
 SEPIA
 *****
@@ -22,12 +25,13 @@ navigation and interactive evaluation.
 * CPAN browsing::
 * Customization::
 * Internals::
+* FAQ::
 * Credits::
 * Function Index::
 * Variable Index::
 
 
-File: sepia.info,  Node: Introduction,  Next: Editing,  Prev: Top,  Up: Top
+File: Sepia.info,  Node: Introduction,  Next: Editing,  Prev: Top,  Up: Top
 
 1 Introduction
 **************
@@ -44,7 +48,7 @@ other languages, including Lisp, Python, and Emacs Lisp.
 * Related Work::
 
 
-File: sepia.info,  Node: Getting Started,  Next: Philosophy,  Prev: Introduction,  Up: Introduction
+File: Sepia.info,  Node: Getting Started,  Next: Philosophy,  Prev: Introduction,  Up: Introduction
 
 1.1 Getting Started
 ===================
@@ -62,7 +66,7 @@ following lines to `~/.emacs':
    Then to bring up the interactive Perl prompt, type `M-x sepia-repl'.
 
 
-File: sepia.info,  Node: Philosophy,  Next: Related Work,  Prev: Getting Started,  Up: Introduction
+File: Sepia.info,  Node: Philosophy,  Next: Related Work,  Prev: Getting Started,  Up: Introduction
 
 1.2 Philosophy
 ==============
@@ -85,10 +89,10 @@ and file trees.  Rather than supporting interactive evaluation of small
 pieces of code, they perform background semantic checking on whole
 projects and highlight errors.  Rather than allowing minor
 customizations to grow organically into features, they support limited
-configuration files and baroque plug-in APIs.  Sepia tries to adhere to
-the apparent Emacs philosophy that rich semantic information should be
-unobtrusive, and that the best way to build working code is to start by
-experimenting with small pieces.
+configuration files and baroque plug-in APIs(1).  Sepia tries to adhere
+to the apparent Emacs philosophy that rich semantic information should
+be unobtrusive, and that the best way to build working code is to start
+by experimenting with small pieces.
 
    Language support packages for Emacs vary widely in the degree to
 which they make use of or replace existing Emacs features.  Minimal
@@ -116,8 +120,15 @@ strange for someone used Perl's typical mix of one-liners and
 edit-save-run, but once you are accustomed to it, you may find it very
 effective.
 
+   ---------- Footnotes ----------
+
+   (1) In my brief experience with Visual Studio, I was struck by the
+fact that I saw several toolbars, a couple of navigation windows, and a
+tiny view of the actual code.  Sometimes a tooltip would obscure part
+of that tiny window.
+
 
-File: sepia.info,  Node: Related Work,  Prev: Philosophy,  Up: Introduction
+File: Sepia.info,  Node: Related Work,  Prev: Philosophy,  Up: Introduction
 
 1.3 Related Work
 ================
@@ -150,7 +161,7 @@ them regularly, these impressions should be taken with a grain of salt.
 
 
 
-File: sepia.info,  Node: Editing,  Next: Interactive Perl,  Prev: Introduction,  Up: Top
+File: Sepia.info,  Node: Editing,  Next: Interactive Perl,  Prev: Introduction,  Up: Top
 
 2 Editing
 *********
@@ -169,7 +180,7 @@ completion.
 * Other commands::
 
 
-File: sepia.info,  Node: Completion,  Next: Navigation,  Prev: Editing,  Up: Editing
+File: Sepia.info,  Node: Completion,  Next: Navigation,  Prev: Editing,  Up: Editing
 
 2.1 Completion
 ==============
@@ -218,7 +229,7 @@ completion is not currently supported for lexicals._
 
 
 
-File: sepia.info,  Node: Navigation,  Next: Documentation,  Prev: Completion,  Up: Editing
+File: Sepia.info,  Node: Navigation,  Next: Documentation,  Prev: Completion,  Up: Editing
 
 2.2 Navigation
 ==============
@@ -320,7 +331,7 @@ not fit into either of the above categories.
 
 
 
-File: sepia.info,  Node: Documentation,  Next: Other commands,  Prev: Navigation,  Up: Editing
+File: Sepia.info,  Node: Documentation,  Next: Other commands,  Prev: Navigation,  Up: Editing
 
 2.3 Documentation
 =================
@@ -361,7 +372,7 @@ This is intended to give the programmer a sense of when he is creating
 external dependencies.
 
 
-File: sepia.info,  Node: Other commands,  Prev: Documentation,  Up: Editing
+File: Sepia.info,  Node: Other commands,  Prev: Documentation,  Up: Editing
 
 2.4 Other commands
 ==================
@@ -372,7 +383,7 @@ File: sepia.info,  Node: Other commands,  Prev: Documentation,  Up: Editing
      is only a thin wrapper around `query-replace'.
 
 
-File: sepia.info,  Node: Interactive Perl,  Next: CPAN browsing,  Prev: Editing,  Up: Top
+File: Sepia.info,  Node: Interactive Perl,  Next: CPAN browsing,  Prev: Editing,  Up: Top
 
 3 Interactive Perl
 ******************
@@ -388,6 +399,10 @@ in Sepia mode, <TAB> in the REPL performs partial-word completion with
 code in Perl, and commands to process buffer text using the inferior
 process.
 
+   Finally, Sepia comes with the `sepl' program, a standalone REPL that
+can be run from the command-line, and provides many features of the
+Emacs-based REPL.
+
 * Menu:
 
 * Shortcuts::
@@ -397,7 +412,7 @@ process.
 * Scratchpad::
 
 
-File: sepia.info,  Node: Shortcuts,  Next: Debugger,  Prev: Interactive Perl,  Up: Interactive Perl
+File: Sepia.info,  Node: Shortcuts,  Next: Debugger,  Prev: Interactive Perl,  Up: Interactive Perl
 
 3.1 Shortcuts
 =============
@@ -426,8 +441,11 @@ additional shortcuts (*Note Debugger::.).
 
 `format TYPE'
      Set the output format to TYPE, either "dumper" (using
-     `Data::Dumper'), "dump" (`Data::Dump'), "yaml" (`YAML'), or
-     "plain" (stringification).  Default: "dumper".
+     `Data::Dumper'), "dump" (`Data::Dump'), "yaml" (`YAML'), "peek"
+     (`Devel::Peek'), or "plain" (stringification).  Default: "dumper".
+
+     Note that this setting is independent of `$COLUMNATE' and
+     `$STRINGIFY'.
 
 `help'
      Display a list of shortcuts.
@@ -499,8 +517,8 @@ additional shortcuts (*Note Debugger::.).
      remove built-in shortcuts.
 
 `wantarray [VAL]'
-     Set the evaluation context to VAL, or toggle between scalar and
-     array context.
+     Set the evaluation context to VAL: `@' means array, `$' means
+     scalar, and anything else means void.
 
 `who PACKAGE [REGEXP]'
 `who [REGEXP]'
@@ -509,7 +527,7 @@ additional shortcuts (*Note Debugger::.).
 
 
 
-File: sepia.info,  Node: Debugger,  Next: Evaluation,  Prev: Shortcuts,  Up: Interactive Perl
+File: Sepia.info,  Node: Debugger,  Next: Evaluation,  Prev: Shortcuts,  Up: Interactive Perl
 
 3.2 Debugger
 ============
@@ -561,7 +579,7 @@ and modify lexical variables.
 
 
 
-File: sepia.info,  Node: Evaluation,  Next: Mutilation,  Prev: Debugger,  Up: Interactive Perl
+File: Sepia.info,  Node: Evaluation,  Next: Mutilation,  Prev: Debugger,  Up: Interactive Perl
 
 3.3 Evaluation
 ==============
@@ -592,7 +610,7 @@ process has already been started by calling `sepia-repl'.
 
 
 
-File: sepia.info,  Node: Mutilation,  Next: Scratchpad,  Prev: Evaluation,  Up: Interactive Perl
+File: Sepia.info,  Node: Mutilation,  Next: Scratchpad,  Prev: Evaluation,  Up: Interactive Perl
 
 3.4 Mutilation
 ==============
@@ -617,7 +635,7 @@ functions and variables in the interactive session are available.
 
 
 
-File: sepia.info,  Node: Scratchpad,  Prev: Mutilation,  Up: Interactive Perl
+File: Sepia.info,  Node: Scratchpad,  Prev: Mutilation,  Up: Interactive Perl
 
 3.5 Scratchpad
 ==============
@@ -629,7 +647,7 @@ except <C-j> evaluates the current line and prints the result on the
 next line.
 
 
-File: sepia.info,  Node: CPAN browsing,  Next: Customization,  Prev: Interactive Perl,  Up: Top
+File: Sepia.info,  Node: CPAN browsing,  Next: Customization,  Prev: Interactive Perl,  Up: Top
 
 4 CPAN browsing
 ***************
@@ -666,7 +684,7 @@ following commands are available:
 
 
 
-File: sepia.info,  Node: Customization,  Next: Internals,  Prev: CPAN browsing,  Up: Top
+File: Sepia.info,  Node: Customization,  Next: Internals,  Prev: CPAN browsing,  Up: Top
 
 5 Customization
 ***************
@@ -680,7 +698,7 @@ the user-accessible configuration is in the latter.
 * Perl Variables::
 
 
-File: sepia.info,  Node: Emacs Variables,  Next: Perl Variables,  Prev: Customization,  Up: Customization
+File: Sepia.info,  Node: Emacs Variables,  Next: Perl Variables,  Prev: Customization,  Up: Customization
 
 5.1 Emacs Variables
 ===================
@@ -743,14 +761,15 @@ configuration can be done with `sepia-repl-mode-hook'.
 
 
 
-File: sepia.info,  Node: Perl Variables,  Prev: Emacs Variables,  Up: Customization
+File: Sepia.info,  Node: Perl Variables,  Prev: Emacs Variables,  Up: Customization
 
 5.2 Perl Variables
 ==================
 
 When Sepia starts up, it evaluates the Perl script in `~/.sepiarc'.
-The following variables in the Sepia package control various aspects of
-interactive evaluation.
+
+   The following variables in the Sepia package control various aspects
+of interactive evaluation.
 
 `$PACKAGE'
      The package in which user input is evaluated, determined
@@ -765,6 +784,10 @@ interactive evaluation.
      If true, columnate simple arrays independent of the value of
      `$PRINTER'.  Default: true.
 
+`$STRINGIFY'
+     If true, stringify objects that overload the operation independent
+     of the value of `$PRINTER'.  Default: true.
+
 `$PS1'
      The trailing end of the prompt string, which should end with "> ".
      Default: `"> "'.
@@ -778,8 +801,8 @@ interactive evaluation.
      Sepia debugger.  Default: false.
 
 `$WANTARRAY'
-     If true, evaluate interactive expressions in list context.
-     Default: true.
+     If `@', evaluate interactive expressions in list context, if `$',
+     scalar, otherwise, void.  Default: `@'.
 
 
    Additional REPL shortcuts can be defined with
@@ -792,7 +815,7 @@ interactive evaluation.
 details, see the code in `Sepia.pm'.
 
 
-File: sepia.info,  Node: Internals,  Next: Credits,  Prev: Customization,  Up: Top
+File: Sepia.info,  Node: Internals,  Next: FAQ,  Prev: Customization,  Up: Top
 
 6 Internals
 ***********
@@ -803,7 +826,31 @@ developer documentation, please see the POD for `Sepia' and
 `Sepia::Xref', and the doc-strings in `sepia.el'.
 
 
-File: sepia.info,  Node: Credits,  Next: Function Index,  Prev: Internals,  Up: Top
+File: Sepia.info,  Node: FAQ,  Next: Credits,  Prev: Internals,  Up: Top
+
+7 FAQ
+*****
+
+Can I use `Sepia' outside of Emacs?
+     Sepia comes with the `sepl' program, a command-line REPL using the
+     `Sepia::Readline' module, that provides many features of the
+     Emacs-based REPL.  It could be improved, though - patches welcome!
+
+Why is the documentation in TeXInfo format?!
+     TeXInfo is the worst form of documentation, except for all the
+     others.  TeX and LaTeX produce beautiful printed output, and Info
+     is the best way to view documentation in Emacs for things that are
+     not themselves part of Emacs (i.e. "can have docstrings").
+
+     It's awful to edit, being both verbose and redundant - just look at
+     AUCTeX's `texinfo-every-node-update' for desperate placation of the
+     suck, then try to figure out what's wrong when `makeinfo' complains
+     about `texinfo-every-node-update''s output - but it's what we
+     have.  At least it sucks less than `DocBook', raw HTML, or `troff'.
+
+
+
+File: Sepia.info,  Node: Credits,  Next: Function Index,  Prev: FAQ,  Up: Top
 
 Credits
 *******
@@ -824,7 +871,7 @@ Free Software
 
 
 
-File: sepia.info,  Node: Function Index,  Next: Variable Index,  Prev: Credits,  Up: Top
+File: Sepia.info,  Node: Function Index,  Next: Variable Index,  Prev: Credits,  Up: Top
 
 Function Index
 **************
@@ -871,7 +918,7 @@ Function Index
 * sepia-view-pod:                        Documentation.        (line 16)
 
 
-File: sepia.info,  Node: Variable Index,  Prev: Function Index,  Up: Top
+File: Sepia.info,  Node: Variable Index,  Prev: Function Index,  Up: Top
 
 Variable Index
 **************
@@ -893,29 +940,31 @@ Variable Index
 
 
 Tag Table:
-Node: Top187
-Node: Introduction549
-Node: Getting Started987
-Node: Philosophy1612
-Node: Related Work4639
-Node: Editing5805
-Node: Completion6286
-Node: Navigation8363
-Node: Documentation11921
-Node: Other commands13491
-Node: Interactive Perl13826
-Node: Shortcuts14563
-Node: Debugger18164
-Node: Evaluation19708
-Node: Mutilation20684
-Node: Scratchpad21636
-Node: CPAN browsing22041
-Node: Customization23035
-Node: Emacs Variables23333
-Node: Perl Variables25828
-Node: Internals27250
-Node: Credits27610
-Node: Function Index28068
-Node: Variable Index30914
+Node: Top331
+Node: Introduction701
+Node: Getting Started1139
+Node: Philosophy1764
+Ref: Philosophy-Footnote-14830
+Node: Related Work5064
+Node: Editing6230
+Node: Completion6711
+Node: Navigation8788
+Node: Documentation12346
+Node: Other commands13916
+Node: Interactive Perl14251
+Node: Shortcuts15147
+Node: Debugger18876
+Node: Evaluation20420
+Node: Mutilation21396
+Node: Scratchpad22348
+Node: CPAN browsing22753
+Node: Customization23747
+Node: Emacs Variables24045
+Node: Perl Variables26540
+Node: Internals28133
+Node: FAQ28489
+Node: Credits29507
+Node: Function Index29959
+Node: Variable Index32805
 
 End Tag Table

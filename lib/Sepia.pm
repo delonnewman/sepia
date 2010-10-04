@@ -40,6 +40,17 @@ BEGIN {
         eval 'use strict';
     }
     no warnings 'deprecated';       # undo some of the 5.12 suck.
+    # Not as useful as I had hoped...
+    sub track_requires
+    {
+        my $parent = caller;
+        (my $child = $_[1]) =~ s!/!::!g;
+        $child =~ s/\.pm$//;
+        push @{$REQUIRED_BY{$child}}, $parent;
+        push @{$REQUIRES{$parent}}, $child;
+    }
+    BEGIN { sub TRACK_REQUIRES () { $ENV{TRACK_REQUIRES}||0 } };
+    unshift @INC, \&Sepia::track_requires if TRACK_REQUIRES;
 }
 use B;
 use Sepia::Debug;               # THIS TURNS ON DEBUGGING INFORMATION!
@@ -50,9 +61,10 @@ use File::Find;
 use Storable qw(store retrieve);
 
 use vars qw($PS1 %REPL %RK %REPL_DOC %REPL_SHORT %PRINTER
-            @res $REPL_LEVEL $REPL_QUIT $PACKAGE
-            $WANTARRAY $PRINTER $STRICT $COLUMNATE $ISEVAL
-            $LAST_INPUT $READLINE @PRE_EVAL @POST_EVAL @PRE_PROMPT);
+            @res $REPL_LEVEL $REPL_QUIT $PACKAGE $SIGGED
+            $WANTARRAY $PRINTER $STRICT $COLUMNATE $ISEVAL $STRINGIFY
+            $LAST_INPUT $READLINE @PRE_EVAL @POST_EVAL @PRE_PROMPT
+            %REQUIRED_BY %REQUIRES);
 
 BEGIN {
     eval q{ use List::Util 'max' };
@@ -582,6 +594,19 @@ sub module_list
     } @_;
 }
 
+=item C<@paths = file_list $module>
+
+List the absolute paths of all files (except man pages) installed by
+C<$module>.
+
+=cut
+
+sub file_list
+{
+    my @ret = eval { grep /\.p(l|m|od)$/, inst->files(shift) };
+    @ret ? @ret : ();
+}
+
 =item C<@mods = doc_list>
 
 Gather a list of all documented packages (.?pm files, really)
@@ -731,23 +756,26 @@ which can use either L<Data::Dumper>, L<YAML>, or L<Data::Dump>.
         my $thing = @res > 1 ? \@res : $res[0];
         eval {
             $_ = Data::Dumper::Dumper($thing);
-            s/^\$VAR1 = //;
-            s/;$//;
         };
         if (length $_ > ($ENV{COLUMNS} || 80)) {
             $Data::Dumper::Indent = 1;
             eval {
                 $_ = Data::Dumper::Dumper($thing);
-                s/\A\$VAR1 = //;
-                s/;\Z//;
             };
-            s/\A\$VAR1 = //;
-            s/;\Z//;
         }
+        s/\A\$VAR1 = //;
+        s/;\Z//;
         $_;
     },
     plain => sub {
         "@res";
+    },
+    dumpvar => sub {
+        if (eval q{require 'dumpvar.pl';1}) {
+            dumpvar::veryCompact(1);
+            $PRINTER{dumpvar} = sub { dumpValue(\@res) };
+            goto &{$PRINTER{dumpvar}};
+        }
     },
     yaml => sub {
         eval q{ require YAML };
@@ -800,7 +828,8 @@ sub printer
     my $str;
     if ($ISEVAL) {
         $res = "@res";
-    } elsif (@res == 1 && UNIVERSAL::can($res[0], '()')) {
+    } elsif (@res == 1 && !$ISEVAL && $STRINGIFY
+                 && UNIVERSAL::can($res[0], '()')) {
         # overloaded?
         $res = $res[0];
     } elsif (!$ISEVAL && $COLUMNATE && @res > 1 && !grep ref, @res) {
@@ -823,6 +852,7 @@ BEGIN {
     $WANTARRAY = '@';
     $PRINTER = 'dumper';
     $COLUMNATE = 1;
+    $STRINGIFY = 1;
 }
 
 =item C<prompt()> -- Print the REPL prompt.
@@ -1010,6 +1040,8 @@ sub define_shortcuts
         'freload MODULE', 'Reload MODULE and all its dependencies.';
     define_shortcut time => \&Sepia::repl_time,
         'time [0|1]', 'Print timing information for each command.';
+    define_shortcut lsmod => \&Sepia::repl_lsmod,
+        'lsmod [PATTERN]', 'List loaded modules matching PATTERN.';
 }
 
 =item C<repl_strict([$value])>
@@ -1575,6 +1607,30 @@ sub repl_reload
     }
 }
 
+sub repl_lsmod
+{
+    chomp (my $pat = shift);
+    $pat ||= '.';
+    $pat = qr/$pat/;
+    my $first = 1;
+    my $fmt =  "%-20s%8s  %s\n";
+    for (sort keys %INC) {
+        my $file = $_;
+        s!/!::!g;
+        s/\.p[lm]$//;
+        next if /^::/ || !/$pat/;
+        if ($first) {
+            printf $fmt, qw(Module Version File);
+            printf $fmt, qw(------ ------- ----);
+            $first = 0;
+        }
+        printf $fmt, $_, (UNIVERSAL::VERSION($_)||'???'), $INC{$file};
+    }
+    if ($first) {
+        print "No modules found.\n";
+    }
+}
+
 =item C<sig_warn($warning)>
 
 Collect C<$warning> for later printing.
@@ -1688,9 +1744,9 @@ sub repl
 
     my $in;
     my $buf = '';
-    my $sigged = 0;
+    $SIGGED = 0;
 
-    my $nextrepl = sub { $sigged = 1; };
+    my $nextrepl = sub { $SIGGED++; };
 
     local (@_, $_);
     local *CORE::GLOBAL::die = \&Sepia::Debug::die;
@@ -1699,9 +1755,9 @@ sub repl
     local @SIG{@sigs};
     $SIG{$_} = $nextrepl for @sigs;
  repl: while (defined(my $in = $READLINE->())) {
-            if ($sigged) {
+            if ($SIGGED) {
                 $buf = '';
-                $sigged = 0;
+                $SIGGED = 0;
                 print "\n";
                 next repl;
             }
@@ -1927,6 +1983,25 @@ sub apropos_module
         }
     }
     sort keys %ret;
+}
+
+sub requires
+{
+    my $mod = shift;
+    my @q = $REQUIRES{$mod};
+    my @done;
+    while (@q) {
+        my $m = shift @q;
+        push @done, $m;
+        push @q, @{$REQUIRES{$m}};
+    }
+    @done;
+}
+
+sub users
+{
+    my $mod = shift;
+    @{$REQUIRED_BY{$mod}}
 }
 
 1;
