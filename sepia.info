@@ -442,7 +442,8 @@ additional shortcuts (*Note Debugger::.).
 `format TYPE'
      Set the output format to TYPE, either "dumper" (using
      `Data::Dumper'), "dump" (`Data::Dump'), "yaml" (`YAML'), "peek"
-     (`Devel::Peek'), or "plain" (stringification).  Default: "dumper".
+     (`Devel::Peek'), "dumpvar" (`dumpvar.pl', somewhat rough), or
+     "plain" (stringification).  Default: "dumper".
 
      Note that this setting is independent of `$COLUMNATE' and
      `$STRINGIFY'.
@@ -456,6 +457,9 @@ additional shortcuts (*Note Debugger::.).
 
 `lsbreak'
      List breakpoints.
+
+`lsmod [PATTERN]'
+     List currently-loaded modules matching optional PATTERN.
 
 `methods NAME [REGEXP]'
      Display a list of functions defined in package NAME and its
@@ -953,18 +957,18 @@ Node: Documentation12346
 Node: Other commands13916
 Node: Interactive Perl14251
 Node: Shortcuts15147
-Node: Debugger18876
-Node: Evaluation20420
-Node: Mutilation21396
-Node: Scratchpad22348
-Node: CPAN browsing22753
-Node: Customization23747
-Node: Emacs Variables24045
-Node: Perl Variables26540
-Node: Internals28133
-Node: FAQ28489
-Node: Credits29507
-Node: Function Index29959
-Node: Variable Index32805
+Node: Debugger19004
+Node: Evaluation20548
+Node: Mutilation21524
+Node: Scratchpad22476
+Node: CPAN browsing22881
+Node: Customization23875
+Node: Emacs Variables24173
+Node: Perl Variables26668
+Node: Internals28261
+Node: FAQ28617
+Node: Credits29635
+Node: Function Index30087
+Node: Variable Index32933
 
 End Tag Table
