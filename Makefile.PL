@@ -110,10 +110,13 @@ sub MY::postamble
 {
     # Make an entry for Sepia.html as a target to make things easier...
     my $maketxt = <<'END_MAKETXT';
-all :: Sepia.html
+all :: Sepia.html sepia.info
 
 Sepia.html : sepia.texi
 	makeinfo --no-split --no-headers --html sepia.texi -o Sepia.html
+
+sepia.info : sepia.texi
+	makeinfo --no-split -o sepia.info sepia.texi
 
 END_MAKETXT
 
