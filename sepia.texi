@@ -766,12 +766,12 @@ While Sepia can be customized in both the Perl and Emacs Lisp, most of
 the user-accessible configuration is in the latter.
 
 @menu
-* Emacs Variables::             
-* Perl Variables::              
+* Emacs Customization::             
+* Perl Customization::              
 @end menu
 
-@node Emacs Variables, Perl Variables, Customization, Customization
-@section Emacs Variables
+@node Emacs Customization, Perl Customization, Customization, Customization
+@section Emacs Customization
 
 Since Sepia tries where possible to reuse existing Emacs functionality,
 its behavior should already be covered by existing customizations.  The
@@ -833,8 +833,8 @@ Default: @code{sepia-w3m-view-pod} if Emacs-w3m is available, or
 
 @end vtable
 
-@node Perl Variables,  , Emacs Variables, Customization
-@section Perl Variables
+@node Perl Customization,  , Emacs Customization, Customization
+@section Perl Customization
 
 When Sepia starts up, it evaluates the Perl script in @file{~/.sepiarc}.
 
@@ -877,16 +877,33 @@ If @code{@@}, evaluate interactive expressions in list context, if
 
 @end table
 
-Additional REPL shortcuts can be defined with
-@kbd{Sepia::define_shortcut}.  For example
+Additional REPL shortcuts can be defined as follows:
+
+@table @code
+
+@item Sepia::define_shortcut @var{name}, @var{function} [, @var{shortdoc} [, @var{longdoc}]]
+
+Define a shortcut @var{name} to call @var{function}.  Also define a
+short usage message @var{shortdoc} and documentation @var{longdoc}.  For
+example,
 
 @example
+
 Sepia::define_shortcut time => sub @{ print scalar localtime, "\n" @},
     'time', 'Display the current time.';
+
 @end example
 
-defines a shortcut ``time'' that displays the current time.  For
-details, see the code in @file{Sepia.pm}.
+defines a shortcut ``time'' that displays the current time.  For more
+examples, see the function @var{define_shortcuts} code in
+@file{Sepia.pm}.
+
+@item Sepia::alias_shortcut @var{new}, @var{old}
+
+Make @var{new} an alias for @var{old}.
+
+@end table
+
 
 @c ============================================================
 @node Internals, FAQ, Customization, Top

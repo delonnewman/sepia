@@ -831,7 +831,7 @@ sub printer
     } elsif (@res == 1 && !$ISEVAL && $STRINGIFY
                  && UNIVERSAL::can($res[0], '()')) {
         # overloaded?
-        $res = $res[0];
+        $res = "$res[0]";
     } elsif (!$ISEVAL && $COLUMNATE && @res > 1 && !grep ref, @res) {
         $res = columnate(@res);
         print $res;
@@ -983,6 +983,21 @@ sub define_shortcut
     abbrev \%RK, keys %REPL;
 }
 
+=item C<alias_shortcut $new, $old>
+
+Alias $new to do the same as $old.
+
+=cut
+
+sub alias_shortcut
+{
+    my ($new, $old) = @_;
+    $REPL{$new} = $REPL{$old};
+    $REPL_DOC{$new} = $REPL_DOC{$old};
+    ($REPL_SHORT{$new} = $REPL_SHORT{$old}) =~ s/^\Q$old\E/$new/;
+    abbrev %RK, keys %REPL;
+}
+
 =item C<define_shortcuts()>
 
 Define the default REPL shortcuts.
@@ -1014,6 +1029,7 @@ sub define_shortcuts
         'strict [0|1]', 'Turn \'use strict\' mode on or off';
     define_shortcut 'quit', \&Sepia::repl_quit,
         'Quit the REPL';
+    alias_shortcut 'exit', 'quit';
     define_shortcut 'restart', \&Sepia::repl_restart,
         'Reload Sepia.pm and relaunch the REPL.';
     define_shortcut 'shell', \&Sepia::repl_shell,

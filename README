@@ -52,8 +52,6 @@ To submit a patch, please send a diff to the author, including an
 Emacs-style ChangeLog entry.
 * TODO
 ** (Medium) Get the variable def/use analysis working again.
-** (Medium) Let sepia-next go backward
-Remove the current garbage and use next-error all the time.
 ** (Hard) return from anything in the debugger
    Make it possible to return from intermediate calls in the debugger.
    Returning from die() is not often useful.

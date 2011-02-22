@@ -50,7 +50,7 @@ Useful values include `sepia-w3m-view-pod' and `sepia-perldoc-buffer'.")
   (if (featurep 'w3m) 'w3m-find-file 'browse-url-of-file)
 "* Function to view a list of installed modules.
 
-Useful values include `w3m-find-file' and `browse-url-of-buffer'.")
+Useful values include `w3m-find-file' and `browse-url-of-file'.")
 
 (defvar sepia-complete-methods t
 "* Non-nil if Sepia should try to complete methods for \"$x->\".
@@ -517,44 +517,52 @@ symbol at point."
 
 (defvar sepia-found-refiner)
 
-(defun sepia-show-locations (locs)
-  (when locs
-    (pop-to-buffer (get-buffer-create "*sepia-places*"))
-    (let ((inhibit-read-only t))
-      (erase-buffer)
-      (dolist (loc (sort (remove nil locs) ; XXX where's nil from?
-                         (lambda (a b)
-                           (or (string< (car a) (car b))
-                               (and (string= (car a) (car b))
-                                    (< (second a) (second b)))))))
-        (destructuring-bind (file line name &rest blah) loc
-          (let ((str (ifa (find-buffer-visiting file)
-                          (with-current-buffer it
-                            (ifa sepia-found-refiner
-                                 (funcall it line name)
-                                 (goto-line line))
-                            (message "line for %s was %d, now %d" name line
-                                     (line-number-at-pos))
-                            (setq line (line-number-at-pos))
-                            (let ((tmpstr
-                                   (buffer-substring (sepia-bol-from (point))
-                                                     (sepia-eol-from (point)))))
-                              (if (> (length tmpstr) 60)
-                                  (concat "\n    " tmpstr)
-                                  tmpstr)))
-                          "...")))
-            (insert (format "%s:%d:%s\n" (abbreviate-file-name file) line str)))))
-      (grep-mode)
-      (goto-char (point-min)))))
+(defun sepia-show-locations (locs &optional unobtrusive)
+  (setq locs (remove nil locs)) ; XXX where's nil from?
+  (if locs
+      (with-current-buffer (get-buffer-create "*sepia-places*")
+        (let ((inhibit-read-only t))
+          (erase-buffer)
+          (insert (format "-*- mode: grep; default-directory: %S -*-\n\n"
+                          default-directory))
+          (dolist (loc (sort locs
+                             (lambda (a b)
+                               (or (string< (car a) (car b))
+                                   (and (string= (car a) (car b))
+                                        (< (second a) (second b)))))))
+            (destructuring-bind (file line name &rest blah) loc
+              (let ((str (ifa (find-buffer-visiting file)
+                              (with-current-buffer it
+                                (ifa sepia-found-refiner
+                                     (funcall it line name)
+                                     (goto-line line))
+                                (unless (= (line-number-at-pos) line)
+                                  (message "line for %s was %d, now %d" name line
+                                           (line-number-at-pos)))
+                                (setq line (line-number-at-pos))
+                                (let ((tmpstr
+                                       (buffer-substring (sepia-bol-from (point))
+                                                         (sepia-eol-from (point)))))
+                                  (if (> (length tmpstr) 60)
+                                      (concat "\n    " tmpstr)
+                                    tmpstr)))
+                              "...")))
+                (insert (format "%s:%d:%s\n" (abbreviate-file-name file) line str)))))
+          (insert "\nGrep finished (matches found).\n")
+          (grep-mode))
+        (if unobtrusive
+            (save-window-excursion (next-error nil t))
+          (next-error nil t)))
+    (message "No matches found.")))
 
 (defmacro define-sepia-query (name doc &optional gen test prompt)
   "Define a sepia querying function."
   `(defun ,name (ident &optional module file line display-p)
      ,(concat doc "
 
-With prefix arg, list occurences in a `grep-mode' buffer.
-Without, place the occurrences on `sepia-found', so that
-calling `sepia-next' will cycle through them.
+With prefix arg, display matches in a `grep-mode' buffer.
+Without, go to the first match; calling `sepia-next' will cycle
+through subsequent matches.
 
 Depending on the query, MODULE, FILE, and LINE may be used to
 narrow the results, as long as doing so leaves some matches.
@@ -572,13 +580,7 @@ buffer.
 		 `(let ((tmp (,gen ident module file line)))
 		    (or (mapcan #',test tmp) tmp))
                  `(,gen ident module file line))))
-       ;; Always clear out the last found ring, because it's confusing
-       ;; otherwise.
-       (sepia-set-found nil ,(or prompt ''function))
-       (if display-p
-           (sepia-show-locations ret)
-           (sepia-set-found ret ,(or prompt ''function))
-           (sepia-next)))))
+       (sepia-show-locations ret (not display-p)))))
 
 (define-sepia-query sepia-defs
     "Find all definitions of sub."
@@ -656,7 +658,6 @@ to this location."
 "
     (interactive "P")
     (multiple-value-bind (type obj) (sepia-ident-at-point)
-      (sepia-set-found nil type)
       (let* ((module-doc-p nil)
              (ret
               (cond
@@ -671,10 +672,7 @@ to this location."
                 (t (setq module-doc-p t)
                    (call-interactively 'sepia-defs)))))
         (unless module-doc-p
-          (if display-p
-              (sepia-show-locations ret)
-              (sepia-set-found ret type)
-              (sepia-next))))))
+          (sepia-show-locations ret (not display-p))))))
 
 (defun sepia-rebuild ()
   "Rebuild the Xref database."
@@ -871,63 +869,10 @@ also rebuild the xref database."
 (defun sepia-next (&optional arg)
   "Go to the next thing (e.g. def, use) found by sepia."
   (interactive "p")
-  (or arg (setq arg 1))
-  (if (cdr sepia-found)
-      (let ((i (car sepia-found))
-            (list (cdr sepia-found))
-            (len (length (cdr sepia-found)))
-            (next (+ (car sepia-found) arg))
-            (prompt ""))
-        (if (and (= len 1) (>= i 0))
-            (message "No more definitions.")
-          ;; if stepwise found next or previous item, it can cycle
-          ;; around the `sepia-found'. When at first or last item, get
-          ;; a warning
-          (if (= (abs arg) 1)
-              (progn
-                (setq i next)
-                (if (< i 0)
-                    (setq i (1- len))
-                  (if (>= i len)
-                      (setq i 0)))
-                (if (= i (1- len))
-                    (setq prompt "Last one! ")
-                  (if (= i 0)
-                      (setq prompt "First one! "))))
-            ;; if we skip several item, when arrive the first or last
-            ;; item, we will stop at the one. But if we already at last
-            ;; item, then keep going
-            (if (< next 0)
-                (if (= i 0)
-                    (setq i (mod next len))
-                  (setq i 0
-                        prompt "First one!"))
-              (if (> next len)
-                  (if (= i (1- len))
-                      (setq i (mod next len))
-                    (setq i (1- len)
-                          prompt "Last one!")))))
-          (setcar sepia-found i)
-          (setq next (nth i list))
-          (let ((file (car next))
-                (line (cadr next))
-                (short (nth 2 next))
-                (mod (nth 3 next)))
-        (unless file
-          (setq file (and mod (sepia-find-module-file mod)))
-          (if file
-                  (setcar next file)
-                (error "No file for %s." (car next))))
-            (message "%s at %s:%s. %s" short file line prompt)
-        (when (file-exists-p file)
-          (find-file (or file (sepia-find-module-file mod)))
-          (when sepia-found-refiner
-            (funcall sepia-found-refiner line short))
-          (beginning-of-line)
-              (recenter)))))
-      (message "No more definitions.")))
+  (save-window-excursion (next-error arg)))
 
 (defun sepia-previous (&optional arg)
+  "Go to the previous thing (e.g. def, use) found by sepia."
   (interactive "p")
   (or arg (setq arg 1))
   (sepia-next (- arg)))
