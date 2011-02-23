@@ -112,6 +112,13 @@ reproduce, with the dates they were first observed.
    <backspace> should scroll up if you enable view-mode, but for
    whatever reason it stays bound to hungry-delete.  I'm not sure if
    this is my fault, or cperl's.
+** (2011-02-22) Sepia::Xref::load_pad segfaults
+While traversing inside File::Find::contract_name.  Backtrace:
+    #0  0x00000001001afa30 in XS_B__COP_hints_hash ()
+    #1  0x00000001001b12ba in XS_B__GV_STASH ()
+    #2  0x0000000100075708 in Perl_pp_entersub ()
+    #3  0x000000010006e6cc in Perl_runops_standard ()
+    #4  0x000000010006e43a in perl_run ()
 * COPYRIGHT AND LICENCE
 Copyright (C) 2004-2010 Sean O'Rourke
 

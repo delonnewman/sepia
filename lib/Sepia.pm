@@ -325,13 +325,14 @@ sub lexical_completions
     goto &lexical_completions;
 }
 
-=item C<@compls = completions($string [, $type])>
+=item C<@compls = completions($string [, $type [, $sub ] ])>
 
 Find a list of completions for C<$string> with glob type C<$type>,
 which may be "SCALAR", "HASH", "ARRAY", "CODE", "IO", or the special
 value "VARIABLE", which means either scalar, hash, or array.
 Completion operates on word subparts separated by [:_], so
-e.g. "S:m_w" completes to "Sepia::my_walksymtable".
+e.g. "S:m_w" completes to "Sepia::my_walksymtable".  If C<$sub> is
+given, also consider its lexical variables.
 
 =item C<@compls = method_completions($expr, $string [,$eval])>
 
