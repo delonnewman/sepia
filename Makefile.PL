@@ -95,11 +95,10 @@ sub prompt_for_sitelisp
 
 sub prompt_for_infodir
 {
-    my $info_dir = run_elisp( $ELISP_FIND_INFODIR );
-    chomp $info_dir;
+    chomp(my @info_dir = grep { m!/info/?$! } run_elisp( $ELISP_FIND_INFODIR ));
 
     # pass prompt undef so it will not display brackets if $info_dir is ""
-    $info_dir = prompt("Info directory?", $info_dir || undef);
+    my $info_dir = prompt("Info directory?", $info_dir[0] || undef);
     return escape_path( $info_dir );
 }
 
