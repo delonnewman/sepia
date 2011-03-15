@@ -69,9 +69,11 @@ expect_like qr|_<$Bin/testy.pl:6>|, 'break in fib';
 # XXX AGAIN STUPID EXPECT!
 expect '$n = 3', "\$n = 3\n3", 'munge lexicals';
 expect '$n = 3', "\$n = 3\n3", 'munge lexicals';
-expect ',in',
-'[3] DB::DB:
-	$n = \3', 'munged';
+# Solaris has different whitespace output here.
+# Also, / */ doesn't seem to work.
+expect_send ',in', 'munged';
+expect_like qr{\[3\] DB::DB:\n[ \t]\$n = \\3}, 'munged';
+# qr{\[3\] DB::DB:\n? *\$n = \\3.*};
 expect ',del', '';
 expect ',con', '2', 'return from fib';
 expect_send 'fib2 10', 'bad fib';
