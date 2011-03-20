@@ -1,3 +1,9 @@
+2011-03-20  Sean O'Rourke  <seano@cpan.org>
+
+	* lib/Sepia/Xref.pm: POD fix.
+	* Makefile.PL: don't install .elc files, since that breaks Debian.
+	Patches from Hilko Bengen.
+
 2011-03-14  Sean O'Rourke  <seano@cpan.org>
 
 	* VERSION: 0.991_05 (testing).

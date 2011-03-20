@@ -131,10 +131,15 @@ END_MAKETXT
 END_MAKETXT
 
     if ( $SITE_LISP ) {
-        $maketxt .= <<"END_MAKETXT"
+        $maketxt .= <<"END_MAKETXT";
 	install -d -m755 \$(DESTDIR)$SITE_LISP
-	install -m644 *.el *.elc \$(DESTDIR)$SITE_LISP
+	install -m644 *.el \$(DESTDIR)$SITE_LISP
 END_MAKETXT
+          if ( $EMACS ) {
+              $maketxt .= <<"END_MAKETXT";
+    install -m644 *.elc \$(DESTDIR)$SITE_LISP
+END_MAKETXT
+          }
     } else {
         print <<'END_MSG'
 
@@ -188,8 +193,10 @@ test_for 'Time::HiRes', 'Basic command timing';
 
 $INSTALL_INFO = 'install-info';
 
-$EMACS        ||= prompt_for_emacs()
-    or warn "Disabling elisp compilation and dir detection.\n";
+if ( !defined $EMACS ) {
+    $EMACS = prompt_for_emacs()
+      or warn "Disabling elisp compilation and dir detection.\n";
+}
 $SITE_LISP    ||= prompt_for_sitelisp();
 $INFO_DIR     ||= prompt_for_infodir();
 $INSTALL_INFO ||= prompt("install-info program?", 'install-info')
