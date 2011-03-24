@@ -156,20 +156,20 @@ them regularly, these impressions should be taken with a grain of salt.
 
 @table @cite
 
-@item PDE
+@item Emacs::PDE
 
 PDE is similar to Sepia in offering an interactive Lisp-like development
 environment interfacing with a long-running Perl process.  It seems more
 ambitious, and therefore a bit more invasive.
 
-@url{http://search.cpan.org/search?query=pde&mode=module}
+@url{http://search.cpan.org/dist/Emacs-PDE/}
 
 @item Devel::PerlySense
 
 Devel::PerlySense offers a more Eclipse-like development environment,
 with offline code analysis via @acronym{PPI}.
 
-@url{http://search.cpan.org/search?query=devel::perlysense&mode=module}
+@url{http://search.cpan.org/dist/Devel-PerlySense/}
 
 @item Emacs::EPL
 
@@ -177,7 +177,7 @@ Emacs::EPL is a low-level IPC interface between Emacs and Perl.  Sepia
 was originally based on Emacs::EPL, but the current
 @command{comint}-based implementation proved more maintainable.
 
-@url{http://search.cpan.org/search?query=emacs::epl&mode=module}
+@url{http://search.cpan.org/dist/Emacs-EPL/}
 
 @end table
 
