@@ -515,7 +515,7 @@ symbol at point."
   `(let ((it ,test))
      (if it ,then ,@else)))
 
-(defvar sepia-found-refiner)
+(defvar sepia-found-refiner nil)
 
 (defun sepia-show-locations (locs &optional unobtrusive)
   (setq locs (remove nil locs)) ; XXX where's nil from?
