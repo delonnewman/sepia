@@ -1393,7 +1393,8 @@ sub repl_who
         $re = $pkg;
         $pkg = $PACKAGE;
     }
-    print columnate who($pkg || $PACKAGE, $re);
+    my @x = who($pkg, $re);
+    print(($pkg||$PACKAGE), "::/$re/\n", columnate @x) if @x;
 }
 
 =item C<@m = methods($package [, $qualified])>
