@@ -559,7 +559,7 @@ our $INST;
 sub inst()
 {
     unless ($INST) {
-        eval 'require ExtUtils::Installed';
+        require ExtUtils::Installed;
         $INST = new ExtUtils::Installed;
     }
     $INST;
