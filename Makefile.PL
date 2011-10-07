@@ -137,7 +137,7 @@ END_MAKETXT
 END_MAKETXT
           if ( $EMACS ) {
               $maketxt .= <<"END_MAKETXT";
-    install -m644 *.elc \$(DESTDIR)$SITE_LISP
+	install -m644 *.elc \$(DESTDIR)$SITE_LISP
 END_MAKETXT
           }
     } else {
