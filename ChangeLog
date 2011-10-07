@@ -1,3 +1,8 @@
+2011-10-07  Sean O'Rourke  <seano@cpan.org>
+
+	* sepia.el (sepia-pod-follow-link-at-point): new function to
+	follow POD links from source.
+
 2011-03-20  Sean O'Rourke  <seano@cpan.org>
 
 	* lib/Sepia/Xref.pm: POD fix.

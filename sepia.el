@@ -1705,6 +1705,89 @@ Create a `dired-mode' buffer listing all flies installed by `package'."
         (pop-to-buffer (current-buffer))))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;; Follow POD links from source
+
+(defun sepia-pod-follow-link-at-point (str &optional src)
+  "Follow a POD-style link.
+
+If called interactively, follow link at point, or prompt if no
+such link exists.  With prefix argument, view documentation source;
+otherwise, view formatted documentation with `sepia-perldoc-this'."
+  (interactive (list
+                (or (sepia-pod-link-at-point (point))
+                    (read-string "Link: "))
+                current-prefix-arg))
+  (sepia-pod-follow-link str src))
+
+(defun sepia-pod-follow-link (str &optional src)
+  "Follow link STR to documentation, or to source of documentation if SRC."
+  ;; strip off L<...>
+  (when (string-match "^L<\\(.*\\)>$" str)
+    (setq str (match-string 1 str)))
+  ;; strip out text|...
+  (when (string-match "[^/\"|]+|\\(.*\\)" str)
+    (setq str (match-string 1 str)))
+  (cond
+   ;; URL -- no way to "jump to source"
+   ((string-match "^[a-z]+:.+" str)
+    ;; view the URL -- there's no "source"
+    (browse-url str))
+
+   ;; name/sec
+   ((string-match "^\\([^/\"]+\\)/\"?\\([^\"]+\\)\"?$" str)
+    ;; open the POD, then go to the section
+    ;; -- M-. M-d or M-. M-m, plus jump
+    (let ((page (match-string 1 str))
+          (sec (match-string 2 str)))
+      (if src
+          (let (target)
+            (sepia-module-find page)
+            (save-excursion
+              (goto-char (point-min))
+              (unless (search-forward (concat "^=.*" sec) nil t)
+                (error "Can't find anchor for %s." str))
+              (setq target (match-beginning)))
+            (and target (goto-char target)))
+        (sepia-perldoc-this page)
+        (w3m-search-name-anchor sec))))
+
+   ;; /"sec" or /sec or "sec"
+   ((or (string-match "^/\"?\\([^\"]+\\)\"?$" str)
+        (string-match "^\"\\([^\"]+\\)\"$" str))
+    ;; jump to POD header in current file or in displayed POD
+    (let ((sec (match-string 1 str)))
+      (if src
+          (let (target)
+            (save-excursion
+              (goto-char (point-min))
+              (unless (search-forward (concat "^=.*" sec) nil t)
+                (error "Can't find anchor for %s." str))
+              (setq target (match-beginning)))
+            (and target (goto-char target)))
+        (sepia-view-pod)
+        (w3m-search-name-anchor (match-string 1 str)))))
+
+   ;; name
+   ((string-match "^[^/\"]+$" str)
+    ;; view the pod
+    ;; -- M-. M-d or M-. M-m
+    (if src
+        (sepia-module-find str)
+      (sepia-perldoc-this str)))
+   (t (error "Can't understand POD link %s." str))))
+
+(defun sepia-pod-link-at-point (p)
+  "Extract POD link at point, or nil."
+  (let* ((bol (save-excursion (forward-line 0) (point)))
+         (eol (save-excursion (forward-line 1) (backward-char 1) (point)))
+         (beg (or (save-excursion
+                    (forward-char 1)    ;in case we're on < of L<
+                    (search-backward "L<" bol t)) p))
+         (end (save-excursion (search-forward ">" eol t))))
+    (if end (buffer-substring-no-properties (+ beg 2) (1- end))
+      nil)))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;; Fight CPerl a bit -- it can be opinionated
 
 (defadvice cperl-imenu--create-perl-index (after simplify compile activate)
