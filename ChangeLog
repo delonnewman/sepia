@@ -1,7 +1,11 @@
 2011-10-07  Sean O'Rourke  <seano@cpan.org>
 
+	* sepia.texi (Navigation): add sepia-pod-follow-link-at-point and
+	associated key-reshuffling.
 	* sepia.el (sepia-pod-follow-link-at-point): new function to
 	follow POD links from source.
+	(sepia-metapoint-map): shuffle keys for
+	sepia-pod-follow-link-at-point.
 
 2011-03-20  Sean O'Rourke  <seano@cpan.org>
 

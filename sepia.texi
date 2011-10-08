@@ -282,7 +282,7 @@ uses; for a module, view its documentation; otherwise, prompt for the
 name of a function to visit.  @code{sepia-dwim} automatically goes to
 the first function definition or variable use found.
 
-@item M-. l
+@item M-. d
 @itemx M-x sepia-location
 @findex sepia-location
 Jump directly to the definition of the function at point, prompting if
@@ -297,6 +297,14 @@ Navigate to a function using ``ido'' interactive completion.  Within
 interactive completion, press @key{:} to descend into a package,
 @key{DEL} to ascend to a parent package, and @key{RET} to go to the
 currently-selected function.
+
+@item M-. l
+@itemx M-x sepia-pod-follow-link-at-point
+@findex sepia-pod-follow-link-at-point
+Follow the POD link (@code{L<...>}) at point, or prompt for a link if
+there is none.  Go to the appropriate location in the document source
+or, with a prefix argument, in the rendered documentation.  This can be
+especially useful when writing links in your own documentation.
 
 @end table
 
@@ -392,7 +400,7 @@ and display the current buffer's POD, and to browse the list of modules
 installed on the system.
 
 @table @kbd
-@item M-. d @var{name} @key{RET}
+@item M-. p @var{name} @key{RET}
 @itemx M-x sepia-perldoc-this
 @findex sepia-perldoc-this
 View documentation for module @var{name} or Perl manual page @var{name}.

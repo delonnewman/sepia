@@ -201,13 +201,14 @@ each inferior Perl prompt."
                   ;;		  ("V" . sepia-var-assigns)
                   ("\M-." . sepia-dwim)
                   ;; ("\M-." . sepia-location)
-                  ("l" . sepia-location)
+                  ("d" . sepia-location)
                   ("f" . sepia-defs)
                   ("r" . sepia-rebuild)
                   ("m" . sepia-module-find)
                   ("n" . sepia-next)
                   ("t" . find-tag)
-                  ("d" . sepia-perldoc-this)
+                  ("p" . sepia-perldoc-this)
+                  ("l" . sepia-pod-follow-link-at-point)
                   ("u" . sepia-describe-object)))
       (define-key map (car kv) (cdr kv)))
     map)
@@ -1707,16 +1708,17 @@ Create a `dired-mode' buffer listing all flies installed by `package'."
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;; Follow POD links from source
 
-(defun sepia-pod-follow-link-at-point (str &optional src)
+(defun sepia-pod-follow-link-at-point (str src)
   "Follow a POD-style link.
 
 If called interactively, follow link at point, or prompt if no
-such link exists.  With prefix argument, view documentation source;
-otherwise, view formatted documentation with `sepia-perldoc-this'."
+such link exists.  With prefix argument, view formatted
+documentation with `sepia-perldoc-this'; otherwise, view raw
+documentation source."
   (interactive (list
                 (or (sepia-pod-link-at-point (point))
                     (read-string "Link: "))
-                current-prefix-arg))
+                (not current-prefix-arg)))
   (sepia-pod-follow-link str src))
 
 (defun sepia-pod-follow-link (str &optional src)
