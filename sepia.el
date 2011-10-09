@@ -1722,7 +1722,10 @@ documentation source."
   (sepia-pod-follow-link str src))
 
 (defun sepia-pod-follow-link (str &optional src)
-  "Follow link STR to documentation, or to source of documentation if SRC."
+  "Follow link STR to documentation, or to source of documentation if SRC.
+
+For URL links (e.g. L<http://www.emacs.org/>), always follow the
+link using `browse-url'."
   ;; strip off L<...>
   (when (string-match "^L<\\(.*\\)>$" str)
     (setq str (match-string 1 str)))
