@@ -1789,7 +1789,7 @@ link using `browse-url'."
                     (forward-char 1)    ;in case we're on < of L<
                     (search-backward "L<" bol t)) p))
          (end (save-excursion (search-forward ">" eol t))))
-    (if end (buffer-substring-no-properties (+ beg 2) (1- end))
+    (if (and beg end) (buffer-substring-no-properties (+ beg 2) (1- end))
       nil)))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
