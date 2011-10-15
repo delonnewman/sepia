@@ -4,7 +4,7 @@
 ;; Author: Sean O'Rourke <seano@cpan.org>
 ;; Keywords: Perl, languages
 
-;; Copyright (C) 2004-2010 Sean O'Rourke.  All rights reserved, some
+;; Copyright (C) 2004-2011 Sean O'Rourke.  All rights reserved, some
 ;;   wrongs reversed.  This code is distributed under the same terms
 ;;   as Perl itself.
 

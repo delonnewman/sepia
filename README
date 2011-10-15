@@ -120,7 +120,7 @@ While traversing inside File::Find::contract_name.  Backtrace:
     #3  0x000000010006e6cc in Perl_runops_standard ()
     #4  0x000000010006e43a in perl_run ()
 * COPYRIGHT AND LICENCE
-Copyright (C) 2004-2010 Sean O'Rourke
+Copyright (C) 2004-2011 Sean O'Rourke
 
 This library is free software; you can redistribute it and/or modify
 it under the same terms as Perl itself, at the time at which this
