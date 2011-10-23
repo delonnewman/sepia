@@ -222,7 +222,9 @@ might want to bind your keys, which works best when bound to
     (define-key map "\M-," 'sepia-next)
     (define-key map "\C-\M-x" 'sepia-eval-defun)
     (define-key map "\C-c\C-l" 'sepia-load-file)
+    (define-key map "\C-cn" 'sepia-perl-ne-region)
     (define-key map "\C-c\C-p" 'sepia-view-pod) ;was cperl-pod-spell
+    (define-key map "\C-cp" 'sepia-perl-pe-region)
     (define-key map "\C-c\C-d" 'cperl-perldoc)
     (define-key map "\C-c\C-t" 'sepia-repl)
     (define-key map "\C-c\C-r" 'sepia-eval-region)
@@ -1741,19 +1743,18 @@ link using `browse-url'."
    ;; name/sec
    ((string-match "^\\([^/\"]+\\)/\"?\\([^\"]+\\)\"?$" str)
     ;; open the POD, then go to the section
-    ;; -- M-. M-d or M-. M-m, plus jump
+    ;; -- `M-. d' or `M-. m', plus jump
     (let ((page (match-string 1 str))
           (sec (match-string 2 str)))
+      (sepia-perldoc-this page)
       (if src
           (let (target)
             (sepia-module-find page)
             (save-excursion
               (goto-char (point-min))
-              (unless (search-forward (concat "^=.*" sec) nil t)
-                (error "Can't find anchor for %s." str))
-              (setq target (match-beginning)))
-            (and target (goto-char target)))
-        (sepia-perldoc-this page)
+              (if (search-forward (concat "^=.*" sec) nil t)
+                  (goto-char target)
+                (message "Can't find anchor for %s." str))))
         (w3m-search-name-anchor sec))))
 
    ;; /"sec" or /sec or "sec"
@@ -1775,7 +1776,7 @@ link using `browse-url'."
    ;; name
    ((string-match "^[^/\"]+$" str)
     ;; view the pod
-    ;; -- M-. M-d or M-. M-m
+    ;; -- `M-. d' or `M-. m'
     (if src
         (sepia-module-find str)
       (sepia-perldoc-this str)))
