@@ -794,19 +794,19 @@ REPL-specific configuration can be done with @kbd{sepia-repl-mode-hook}.
 If non-@code{nil}, @code{sepia-complete-symbol} will complete
 simple method calls of the form @code{$x->} or @code{Module->}.  Since
 the former requires evaluation of @code{$x}, this can be disabled.
-Default: @code{T}.
+Default: @code{t}.
 
 @item sepia-eval-defun-include-decls
 If non-@code{nil}, attempt to generate a declaration list for
 @code{sepia-eval-defun}.  This is necessary when evaluating some code,
 such as that calling functions without parentheses, because the presence
-of declarations affects the parsing of barewords.  Default: @code{T}.
+of declarations affects the parsing of barewords.  Default: @code{t}.
 
 @item sepia-indent-expand-abbrev
 If non-@code{nil}, @code{sepia-indent-or-complete} will, if
 reindentation does not change the current line, expand an abbreviation
 before point rather than performing completion.  Only if no abbreviation
-is found will it perform completion.  Default: @code{T}.
+is found will it perform completion.  Default: @code{t}.
 
 @item sepia-module-list-function
 The function to view a tree of installed modules.  Default:
@@ -832,7 +832,7 @@ The Perl program name for interactive Perl.  Default: ``perl''.
 @item sepia-use-completion
 If non-@code{nil}, various Sepia functions will generate completion
 candidates from interactive Perl when called interactively.  This may be
-slow or undesirable in some situations.  Default: @code{T}.
+slow or undesirable in some situations.  Default: @code{t}.
 
 @item sepia-view-pod-function
 The function called to view the current buffer's documentation.
@@ -930,6 +930,10 @@ developer documentation, please see the POD for @code{Sepia} and
 Sepia comes with the @file{sepl} program, a command-line REPL using the
 @code{Sepia::Readline} module, that provides many features of the
 Emacs-based REPL.  It could be improved, though -- patches welcome!
+
+@file{sepl} currently provides completion for @code{Term::ReadLine::Gnu}
+and @code{Term::ReadLine::Perl}.  If you have neither of these, using
+@file{rlwrap} might be the best option.
 
 @item Why is the documentation in TeXInfo format?!
 TeXInfo is the worst form of documentation, except for all the others.
