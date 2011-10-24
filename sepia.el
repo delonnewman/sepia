@@ -226,7 +226,8 @@ might want to bind your keys, which works best when bound to
     (define-key map "\C-c\C-p" 'sepia-view-pod) ;was cperl-pod-spell
     (define-key map "\C-cp" 'sepia-perl-pe-region)
     (define-key map "\C-c\C-d" 'cperl-perldoc)
-    (define-key map "\C-c\C-t" 'sepia-repl)
+    ;; (define-key map "\C-c\C-t" 'sepia-repl)
+    (define-key map "\C-c\C-t" 'cperl-invert-if-unless)
     (define-key map "\C-c\C-r" 'sepia-eval-region)
     (define-key map "\C-c\C-s" 'sepia-scratch)
     (define-key map "\C-c\C-e" 'sepia-eval-expression)
@@ -237,6 +238,7 @@ might want to bind your keys, which works best when bound to
 
 ;;;###autoload
 (defun sepia-eval-region (beg end)
+  "Evaluate region using current Sepia process."
   (interactive "r")
   (sepia-eval (buffer-substring beg end)))
 
@@ -544,8 +546,8 @@ symbol at point."
                                            (line-number-at-pos)))
                                 (setq line (line-number-at-pos))
                                 (let ((tmpstr
-                                       (buffer-substring (sepia-bol-from (point))
-                                                         (sepia-eol-from (point)))))
+                                       (buffer-substring (sepia-bol-from)
+                                                         (sepia-eol-from))))
                                   (if (> (length tmpstr) 60)
                                       (concat "\n    " tmpstr)
                                     tmpstr)))
@@ -863,8 +865,8 @@ also rebuild the xref database."
        (let ((var-re (concat "\\_<" ident "\\_>")))
 	 (cond
 	   (line (goto-line line)
-		 (or (re-search-backward var-re (sepia-bol-from (point) -5) t)
-		     (re-search-forward var-re (sepia-bol-from (point) 5) t)))
+		 (or (re-search-backward var-re (sepia-bol-from nil -5) t)
+		     (re-search-forward var-re (sepia-bol-from nil 5) t)))
 	   (t (goto-char (point-min))
               (re-search-forward var-re nil t))))))
     (t (lambda (line ident) (and line (goto-line line))))))
@@ -1039,7 +1041,7 @@ The function is intended to be bound to \\M-TAB, like
       ;; 1.x - look for a module
       (unless completions
         (setq completions
-              (and (looking-back " *\\(?:use\\|require\\|package\\|no\\)\\s +[^ ]*" (sepia-bol-from (point)))
+              (and (looking-back " *\\(?:use\\|require\\|package\\|no\\)\\s +[^ ]*" (sepia-bol-from))
                    (xref-apropos-module
                     (multiple-value-bind (typ name)
                         (sepia-ident-before-point)
@@ -1216,8 +1218,8 @@ Does not require loading.")
            (car
             (sepia-eval-raw
              (concat "$Sepia::REPL{eval}->(q#"
-                     (buffer-substring (sepia-bol-from (point))
-                                       (sepia-eol-from (point))) "#)"))))))
+                     (buffer-substring (sepia-bol-from)
+                                       (sepia-eol-from)) "#)"))))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Miscellany
@@ -1254,17 +1256,19 @@ Does not require loading.")
                 (pop-to-buffer (current-buffer))))
             (message "%s" new-str)))))
 
-(defun sepia-eol-from (pt &optional n)
-  (save-excursion
-    (goto-char pt)
-    (end-of-line n)
-    (point)))
+(defun sepia-eol-from (&optional pt n)
+  (if (not pt)
+      (line-end-position n)
+    (save-excursion
+      (goto-char pt)
+      (line-end-position n))))
 
-(defun sepia-bol-from (pt &optional n)
-  (save-excursion
-    (goto-char pt)
-    (beginning-of-line n)
-    (point)))
+(defun sepia-bol-from (&optional pt n)
+  (if (not pt)
+      (line-beginning-position n)
+    (save-excursion
+      (goto-char pt)
+      (line-beginning-position n))))
 
 (defun sepia-perl-pe-region (expr beg end &optional replace-p)
   "Do the equivalent of perl -pe on region
@@ -1366,7 +1370,7 @@ With prefix arg, replace the region with the result."
             (goto-char beg)
             (beginning-of-line (string-to-number (match-string 1 (cdr res))))
             (search-forward (match-string 2 (cdr res))
-                            (sepia-eol-from (point)) t))
+                            (sepia-eol-from) t))
           (message "Error: %s" (cdr res)))
         (xref-redefined sub sepia-eval-package)
         (message "Defined %s" sub))))
@@ -1620,7 +1624,7 @@ This automatically disables `cperl-lazy-installed', the
   (interactive "r")
   (goto-char beg)
   (let ((msgs nil))
-    (loop for w = (sepia-extract-next-warning (sepia-bol-from (point)) end)
+    (loop for w = (sepia-extract-next-warning (sepia-bol-from) end)
        while w
        do (destructuring-bind (file line msg) w
             (push (format "%s:%d:%s\n" (abbreviate-file-name file) line msg)
