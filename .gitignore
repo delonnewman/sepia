@@ -1,5 +1,6 @@
 blib
 *~
+*.tar
 *.gz
 *.aux
 *.cp 
@@ -11,6 +12,7 @@ blib
 *.toc
 *.tp
 *.vr
+*.elc
 Makefile
 Makefile.old
 
