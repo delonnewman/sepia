@@ -1,3 +1,7 @@
+2011-11-02  Sean O'Rourke  <seano@cpan.org>
+
+	* lib/Sepia/ReadLine.pm (rl_complete): Unify T:R:{Perl,GNU}
+
 2011-10-24  Sean O'Rourke  <seano@cpan.org>
 
 	* sepia.el (sepia-[be]ol-from): use line-{beginning,end}-position.
