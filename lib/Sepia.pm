@@ -1632,6 +1632,10 @@ sub repl_lsmod
     $pat = qr/$pat/;
     my $first = 1;
     my $fmt =  "%-20s%8s  %s\n";
+    # my $shorten = join '|', sort { length($a) <=> length($b) } @INC;
+    # my $ss = sub {
+    #     s/^(?:$shorten)\/?//; $_
+    # };
     for (sort keys %INC) {
         my $file = $_;
         s!/!::!g;
