@@ -49,7 +49,8 @@ expect_send ",wh Sepia::Xref xref";
 expect_like qr/xref \s+ xref_definitions \s+ xref_main \s+ xref_cv \s+ xref_exclude \s+ xref_object \s* /x;
 
 expect_send '{ package A; sub a {}; package X; @ISA = qw(A); sub x {} };';
-expect ",wh X", '@ISA x', 'package list';
+expect ",wh X", 'X:://
+@ISA x', 'package list';
 expect ",me X", 'a x', 'methods 1';
 
 expect '$x = bless {}, X;', '$x = bless {}, X;'; # XXX: stupid expect.

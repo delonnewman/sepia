@@ -89,6 +89,8 @@ Emacs-style ChangeLog entry.
    codebases (Sepia's and complete.el's), I know there are always a
    lot of subtle cases to get right, and what acts "naturally" by
    human standards is extremely complicated to specify in code.
+** (Easy) Document existing hooks and add_hook()/remove_hook()
+@PRE_PROMPT, @PRE_EVAL, @POST_EVAL
 ** (Hard) Add appropriate hooks
    Possibly update existing functions to make use of hooks for better
    modularity.

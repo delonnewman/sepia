@@ -1,3 +1,10 @@
+2011-11-10  Sean O'Rourke  <seano@cpan.org>
+
+	* lib/Sepia.pm (repl_who): list lexicals in strict-mode.
+	(repl_eval,repl_strict,call_strict): eliminate
+	Lexical::Persistence, which is more trouble than it's worth.
+	(repl_size): list lexical sizes in strict-mode.
+
 2011-11-02  Sean O'Rourke  <seano@cpan.org>
 
 	* lib/Sepia/ReadLine.pm (rl_complete): Unify T:R:{Perl,GNU}

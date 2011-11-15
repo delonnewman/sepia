@@ -179,6 +179,14 @@ was originally based on Emacs::EPL, but the current
 
 @url{http://search.cpan.org/dist/Emacs-EPL/}
 
+@item Stylish
+
+Stylish is a similar effort with a very different implementation
+philosophy, requiring maximal rather than minimal dependencies in both
+Perl and Emacs, and reimplementing @command{comint} in Emacs.
+
+@url{http://github.com/jrockway/stylish.git}
+
 @end table
 
 @c ============================================================
@@ -567,9 +575,11 @@ variables and dangerous packages, but its list is not foolproof.
 Execute shell command @var{command}, displaying its standard output and
 standard error.
 
-@item size [@var{package} [@var{regexp}]]
+@item size @var{package} [@var{regexp}]
+@item size [@var{regexp}]
 List the variables in @var{package} (or the current package) along with
-their total sizes.  This requires the @code{Devel::Size} module.
+their total sizes.  This requires the @code{Devel::Size} module.  In
+strict mode, list lexical variables if no @var{package} is given.
 
 @item strict [@var{val}]
 Set evaluation strictness to @var{val}, or toggle it if @var{val} is not
@@ -596,8 +606,9 @@ means scalar, and anything else means void.
 
 @item who @var{package} [@var{regexp}]
 @itemx who [@var{regexp}]
-List identifiers in @var{package} (main by default) matching
-optional @var{regexp}.
+List identifiers in @var{package} (main by default) matching optional
+@var{regexp.}  In strict mode, list lexical variables if no
+@var{package} is given.
 
 @end table
 
