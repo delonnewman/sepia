@@ -1,3 +1,7 @@
+2011-11-14  Sean O'Rourke  <seano@cpan.org>
+
+	* sepl: add some docs.
+
 2011-11-10  Sean O'Rourke  <seano@cpan.org>
 
 	* lib/Sepia.pm (repl_who): list lexicals in strict-mode.
