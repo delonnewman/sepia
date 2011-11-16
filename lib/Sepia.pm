@@ -33,13 +33,12 @@ interface.
 
 =cut
 
-$VERSION = '0.991_05';
+$VERSION = '0.992';
+use strict;
 BEGIN {
-    # a less annoying version of strict and warnings
-    if (!eval 'use common::sense;1') {
-        eval 'use strict';
+    if ($] >= 5.012) {
+        eval 'no warnings "deprecated"'; # undo some of the 5.12 suck.
     }
-    no warnings 'deprecated';       # undo some of the 5.12 suck.
     # Not as useful as I had hoped...
     sub track_requires
     {
