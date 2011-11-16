@@ -1,3 +1,7 @@
+2011-11-16  Sean O'Rourke  <seano@cpan.org>
+
+	* VERSION: 0.992
+
 2011-11-14  Sean O'Rourke  <seano@cpan.org>
 
 	* sepl: add some docs.
