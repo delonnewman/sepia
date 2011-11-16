@@ -34,7 +34,6 @@ interface.
 =cut
 
 $VERSION = '0.992';
-use strict;
 BEGIN {
     if ($] >= 5.012) {
         eval 'no warnings "deprecated"'; # undo some of the 5.12 suck.
@@ -51,6 +50,7 @@ BEGIN {
     BEGIN { sub TRACK_REQUIRES () { $ENV{TRACK_REQUIRES}||0 } };
     unshift @INC, \&Sepia::track_requires if TRACK_REQUIRES;
 }
+use strict;
 use B;
 use Sepia::Debug;               # THIS TURNS ON DEBUGGING INFORMATION!
 use Cwd 'abs_path';
@@ -1487,7 +1487,7 @@ sub call_strict
 
     # Grab its lexials
     lexalias($sub, $_, $STRICT->{$_}) for keys %$STRICT;
-    $sub->(@args);
+    $sub->();
 }
 
 sub repl_eval
