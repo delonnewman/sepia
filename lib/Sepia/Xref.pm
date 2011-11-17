@@ -32,7 +32,6 @@ most of its code.
 # use Sepia '_apropos_re';
 require Sepia;
 BEGIN { *_apropos_re = *Sepia::_apropos_re; }
-$VERSION = '0.65';
 
 use strict;
 use Config;
