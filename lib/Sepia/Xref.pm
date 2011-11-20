@@ -114,9 +114,9 @@ my %code = (intro => "i", used => "",
 	    subdef => "s", subused => "&",
 	    formdef => "f", meth => "->");
 
-=over 4
-
 =head2 Functions
+
+=over 4
 
 =item C<guess_module_file($pack, $ofile)>
 
