@@ -1756,7 +1756,7 @@ link using `browse-url'."
             (sepia-module-find page)
             (save-excursion
               (goto-char (point-min))
-              (if (search-forward (concat "^=.*" sec) nil t)
+              (if (re-search-forward (concat "^=.*" sec) nil t)
                   (goto-char target)
                 (message "Can't find anchor for %s." str))))
         (w3m-search-name-anchor sec))))
@@ -1770,9 +1770,9 @@ link using `browse-url'."
           (let (target)
             (save-excursion
               (goto-char (point-min))
-              (unless (search-forward (concat "^=.*" sec) nil t)
+              (unless (re-search-forward (concat "^=.*" sec) nil t)
                 (error "Can't find anchor for %s." str))
-              (setq target (match-beginning)))
+              (setq target (match-beginning 0)))
             (and target (goto-char target)))
         (sepia-view-pod)
         (w3m-search-name-anchor (match-string 1 str)))))
