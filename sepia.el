@@ -1021,6 +1021,7 @@ The function is intended to be bound to \\M-TAB, like
 
       ;; Otherwise actually do completion:
       ;; 0 - try a shortcut
+      (multiple-value-bind (typ name) (sepia-ident-before-point)
       (when (eq major-mode 'sepia-repl-mode)
         (save-excursion
           (comint-bol)
@@ -1033,11 +1034,14 @@ The function is intended to be bound to \\M-TAB, like
         (setq meth (sepia-simple-method-before-point))
         (when meth
           (setq len (length (caddr meth))
-                completions (xref-method-completions
+                name (caddr meth)
+                completions
+                (mapcar
+                 (lambda (x)  (format "%s->%s" (car meth) x))
+                 (xref-method-completions
                              (cons 'expr (format "'%s'" (car meth)))
                              (cadr meth)
-                             "Sepia::repl_eval")
-                type (format "%s->" (car meth)))))
+                             "Sepia::repl_eval")))))
       ;; 1.x - look for a module
       (unless completions
         (setq completions
@@ -1049,7 +1053,6 @@ The function is intended to be bound to \\M-TAB, like
                       name))
               )))
 
-      (multiple-value-bind (typ name) (sepia-ident-before-point)
         (unless completions
           ;; 2 - look for a regular function/variable/whatever
           (setq type typ
