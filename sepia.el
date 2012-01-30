@@ -979,17 +979,9 @@ REPL shortcuts."
   (interactive)
   (error "TODO"))
 
-(defvar sepia-shortcuts
-  '(
-"break"     "eval"      "lsbreak"   "quit"      "size"      "wantarray"
-"cd"        "format"    "methods"   "reload"    "strict"    "who"
-"debug"     "freload"   "package"   "restart"   "test"
-"define"    "help"      "pdl"       "save"      "time"      
-"delete"    "load"      "pwd"       "shell"     "undef"     
-)
-  "List of currently-defined REPL shortcuts.
-
-XXX: this needs to be updated whenever you add one on the Perl side.")
+(defun sepia-shortcuts ()
+  "Return a list of current Sepia shortcuts."
+  (sepia-eval "sort keys %Sepia::REPL" 'list-context))
 
 (defun sepia-complete-symbol ()
   "Try to complete the word at point.
@@ -1025,10 +1017,10 @@ The function is intended to be bound to \\M-TAB, like
       (when (eq major-mode 'sepia-repl-mode)
         (save-excursion
           (comint-bol)
-          (when (looking-at ",\\([a-z]+\\)$")
+          (when (looking-at ",\\([a-z]*\\)$")
             (let ((str (match-string 1)))
               (setq len (length str)
-                    completions (all-completions str sepia-shortcuts))))))
+                    completions (all-completions str (sepia-shortcuts)))))))
       ;; 1 - Look for a method call:
       (unless completions
         (setq meth (sepia-simple-method-before-point))
