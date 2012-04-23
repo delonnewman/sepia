@@ -1433,8 +1433,12 @@ sub as_boolean
 
 sub repl_wantarray
 {
-    $WANTARRAY = shift || $WANTARRAY;
-    $WANTARRAY = '' unless $WANTARRAY eq '@' || $WANTARRAY eq '$';
+    (my $val = $_[0]) =~ s/\s+//g;
+    if ($val eq '') {
+        $WANTARRAY = ($WANTARRAY eq '@' ? '$' : '@');
+    } else {
+        $WANTARRAY = $val ? '@' : '$';
+    }
 }
 
 sub repl_package
