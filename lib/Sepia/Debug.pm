@@ -2,10 +2,11 @@ package Sepia::Debug;
 # use Sepia;
 use Carp ();                    # old Carp doesn't export shortmess.
 use Text::Abbrev;
-use strict;
-use vars qw($pack $file $line $sub $level
-            $STOPDIE $STOPWARN);
-
+# uncomment for development
+# use strict;
+# use vars qw($pack $file $line $sub $level
+#             $STOPDIE $STOPWARN
+#             $DIE_TO @DIE_RETURN $DIE_LEVEL);
 sub define_shortcut;
 *define_shortcut = *Sepia::define_shortcut;
 
@@ -65,7 +66,6 @@ sub repl_return
     last repl;
 }
 
-use vars qw($DIE_TO @DIE_RETURN $DIE_LEVEL);
 $DIE_LEVEL = 0;
 
 sub xreturn

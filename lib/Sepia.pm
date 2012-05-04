@@ -50,8 +50,6 @@ BEGIN {
     BEGIN { sub TRACK_REQUIRES () { $ENV{TRACK_REQUIRES}||0 } };
     unshift @INC, \&Sepia::track_requires if TRACK_REQUIRES;
 }
-# uncomment for development:
-# use strict;
 use B;
 use Sepia::Debug;               # THIS TURNS ON DEBUGGING INFORMATION!
 use Cwd 'abs_path';
@@ -60,11 +58,13 @@ use Text::Abbrev;
 use File::Find;
 use Storable qw(store retrieve);
 
-use vars qw($PS1 %REPL %RK %REPL_DOC %REPL_SHORT %PRINTER
-            @res $REPL_LEVEL $REPL_QUIT $PACKAGE $SIGGED
-            $WANTARRAY $PRINTER $STRICT $COLUMNATE $ISEVAL $STRINGIFY
-            $LAST_INPUT $READLINE @PRE_EVAL @POST_EVAL @PRE_PROMPT
-            %REQUIRED_BY %REQUIRES);
+# uncomment for development:
+# use strict;
+# use vars qw($PS1 %REPL %RK %REPL_DOC %REPL_SHORT %PRINTER
+#             @res $REPL_LEVEL $REPL_QUIT $PACKAGE $SIGGED
+#             $WANTARRAY $PRINTER $STRICT $COLUMNATE $ISEVAL $STRINGIFY
+#             $LAST_INPUT $READLINE @PRE_EVAL @POST_EVAL @PRE_PROMPT
+#             %REQUIRED_BY %REQUIRES);
 
 BEGIN {
     eval q{ use List::Util 'max' };

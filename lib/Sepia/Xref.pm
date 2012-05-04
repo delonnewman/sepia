@@ -1,3 +1,4 @@
+#!/usr/bin/env perl
 package Sepia::Xref;
 
 =head1 NAME
@@ -33,7 +34,8 @@ most of its code.
 require Sepia;
 BEGIN { *_apropos_re = *Sepia::_apropos_re; }
 
-use strict;
+# uncomment for development
+# use strict;
 use Config;
 use Cwd 'abs_path';
 use B qw(peekop class comppadlist main_start svref_2object walksymtable

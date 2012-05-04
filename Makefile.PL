@@ -1,5 +1,6 @@
-use warnings;
-use strict;
+# uncomment for development
+# use warnings;
+# use strict;
 
 use Pod::Usage;
 use Getopt::Long;
