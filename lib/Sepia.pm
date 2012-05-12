@@ -878,7 +878,7 @@ sub Dump
 
 sub flow
 {
-    my $width = shift()-1;
+    my $width = shift()-2;
     my $format = "^" . ('<' x $width) . "~~\n";
     local $^A = '';
     formline($format, @_);
