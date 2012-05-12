@@ -94,6 +94,8 @@ Emacs-style ChangeLog entry.
 ** (Hard) Add appropriate hooks
    Possibly update existing functions to make use of hooks for better
    modularity.
+** (Easy) Make Sepia::flow() work
+It should keep adding words until a line is too long.
 * KNOWN BUGS
 The following is a list of bugs that are difficult to automatically
 reproduce, with the dates they were first observed.

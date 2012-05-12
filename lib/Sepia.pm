@@ -878,10 +878,10 @@ sub Dump
 
 sub flow
 {
-    my $n = shift;
-    my $n1 = int(2*$n/3);
+    my $n = shift()-1;
+    my $n1 = $n-8;              # XXX: arbitrary number
     local $_ = shift;
-    s/(.{$n1,$n}) /$1\n/g;
+    s/(.{$n1,$n}) +/$1\n/g;
     $_
 }
 
@@ -1008,7 +1008,7 @@ sub define_shortcuts
 {
     define_shortcut 'help', \&Sepia::repl_help,
         'help [CMD]',
-            'Display help on all commands, or just CMD.';
+            'Display help on all commands or CMD.';
     define_shortcut 'cd', \&Sepia::repl_chdir,
         'cd DIR', 'Change directory to DIR';
     define_shortcut 'pwd', \&Sepia::repl_pwd,
@@ -1024,7 +1024,7 @@ sub define_shortcuts
     define_shortcut 'wantarray', \&Sepia::repl_wantarray,
         'wantarray [0|1]', 'Set or toggle evaluation context';
     define_shortcut 'format', \&Sepia::repl_format,
-        'format [TYPE]', "Set output formatter to TYPE (one of 'dumper', 'dump', 'yaml', 'plain'; default: 'dumper'), or show current type.";
+        'format [TYPE]', "Set output format to TYPE ('dumper', 'dump', 'yaml', or 'plain'; default: 'dumper') or show current type.";
     define_shortcut 'strict', \&Sepia::repl_strict,
         'strict [0|1]', 'Turn \'use strict\' mode on or off';
     define_shortcut 'quit', \&Sepia::repl_quit,
@@ -1051,7 +1051,7 @@ sub define_shortcuts
     define_shortcut save => \&Sepia::repl_save,
         'save [PATTERN [FILE]]', 'Save variables matching PATTERN to FILE.';
     define_shortcut reload => \&Sepia::repl_reload,
-        'reload [MODULE | /RE/]', 'Reload MODULE, or all modules matching RE.';
+        'reload [MODULE | /RE/]', 'Reload MODULE or all modules matching RE.';
     define_shortcut freload => \&Sepia::repl_full_reload,
         'freload MODULE', 'Reload MODULE and all its dependencies.';
     define_shortcut time => \&Sepia::repl_time,

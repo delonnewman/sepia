@@ -322,7 +322,7 @@ sub add_repl_commands
         'debug [0|1]', 'Enable or disable debugging.';
     define_shortcut 'break', \&repl_break,
         'break [F:N [E]]',
-        'Break at file F, line N (or at current position) if E is true.';
+        'Break at file F, line N (or current) if E.';
     define_shortcut 'lsbreak', \&repl_lsbreak,
         'List breakpoints.';
     # define_shortcut 'dbsub', \&repl_dbsub, '(Un)install DB::sub.';
