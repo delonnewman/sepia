@@ -1210,7 +1210,7 @@ sub repl_help
         my $full = $RK{$args};
         if ($full) {
             my $short = $REPL_SHORT{$full};
-            my $flow = flow($width - length $short - 4, $REPL_DOC{$full});
+            my $flow = flow($width - length($short) - 4, $REPL_DOC{$full});
             chomp $flow;
             $flow =~ s/(.)\n/"$1\n".(' 'x (4 + length $short))/eg;
             print "$short    $flow\n";
