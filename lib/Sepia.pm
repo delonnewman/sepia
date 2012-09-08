@@ -33,10 +33,17 @@ interface.
 
 =cut
 
+use 5.008;                      # try to defend against "Modern"
 $VERSION = '0.992_01';
 BEGIN {
     if ($] >= 5.012) {
         eval 'no warnings "deprecated"'; # undo some of the 5.12 suck.
+    }
+    if ($] > 5.012003Z) {
+        warn <<EOS;
+Perl $] (newer than 5.12.3) may break Sepia.  Please let the author
+(seano\@cpan.org) know what happens.
+EOS
     }
     # Not as useful as I had hoped...
     sub track_requires
